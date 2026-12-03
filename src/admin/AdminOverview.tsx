@@ -1,0 +1,428 @@
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, ArrowUpRight, RefreshCw, Truck } from 'lucide-react';
+import { useAdminApi, type AdminModuleKey } from './adminApi';
+import { useStore } from '../context/StoreContext';
+import { getOrderStatusLabel } from '../i18n';
+import type { ActivityLog, Order } from '../types';
+import { ResilientImage } from '../components/ResilientImage';
+
+interface OverviewResponse {
+  kpis: {
+    totalSales: number;
+    paidRevenue: number;
+    totalOrders: number;
+    newOrders: number;
+    processingOrders: number;
+    completedOrders: number;
+    cancelledOrders: number;
+    totalProducts: number;
+    outOfStockProducts: number;
+    lowStockProducts: number;
+    totalCustomers: number;
+  };
+  chartSeries: Array<{ day: string; orders: number; revenue: number }>;
+  recentOrders: Order[];
+  bestSellingProducts: Array<{
+    id: number;
+    name: string;
+    sku: string;
+    main_image: string;
+    regular_price: number;
+    sale_price: number | null;
+    stock_quantity: number;
+    sales_count: number;
+  }>;
+  lowStockAlerts: Array<{
+    id: number;
+    name: string;
+    sku: string;
+    stock_quantity: number;
+    low_stock_threshold: number;
+    main_image: string;
+  }>;
+  recentActivities: ActivityLog[];
+}
+
+export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: AdminModuleKey) => void }) {
+  const { adminFetch } = useAdminApi();
+  const { lang, t } = useStore();
+  const [data, setData] = useState<OverviewResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const res = await adminFetch<OverviewResponse>('/api/admin/overview');
+      setData(res);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to load dashboard metrics.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-6 animate-pulse">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div key={i} className="h-24 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+          ))}
+        </div>
+        <div className="h-72 rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+      </div>
+    );
+  }
+
+  if (loadError || !data) {
+    return (
+      <div className="p-8 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-center space-y-3">
+        <p className="text-sm font-semibold text-red-600 dark:text-red-400">
+          {loadError || 'Failed to load dashboard overview.'}
+        </p>
+        <button
+          type="button"
+          onClick={load}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold cursor-pointer"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Retry</span>
+        </button>
+      </div>
+    );
+  }
+
+  const { kpis, chartSeries, recentOrders, bestSellingProducts, lowStockAlerts, recentActivities } = data;
+
+  const isAr = lang === 'ar';
+  const kpiCards = [
+    { label: isAr ? 'إجمالي المبيعات' : 'Total Sales Value', value: `${kpis.totalSales.toLocaleString()} ${t('currency')}` },
+    { label: isAr ? 'الإيرادات المؤكدة' : 'Verified Revenue', value: `${kpis.paidRevenue.toLocaleString()} ${t('currency')}` },
+    { label: isAr ? 'إجمالي الطلبات' : 'Total Orders', value: kpis.totalOrders.toLocaleString() },
+    { label: isAr ? 'طلبات جديدة / معلقة' : 'New / Pending Orders', value: kpis.newOrders.toLocaleString() },
+    { label: isAr ? 'قيد التجهيز' : 'In Processing', value: kpis.processingOrders.toLocaleString() },
+    { label: isAr ? 'طلبات مكتملة' : 'Completed Orders', value: kpis.completedOrders.toLocaleString() },
+    { label: isAr ? 'ملغاة / مسترجعة' : 'Cancelled / Refunded', value: kpis.cancelledOrders.toLocaleString() },
+    { label: isAr ? 'عدد المنتجات' : 'Catalog Products', value: kpis.totalProducts.toLocaleString() },
+    { label: isAr ? 'منتجات نفذت' : 'Out of Stock Items', value: kpis.outOfStockProducts.toLocaleString() },
+    { label: isAr ? 'عدد العملاء' : 'Total Customers', value: kpis.totalCustomers.toLocaleString() },
+  ];
+
+  const maxRevenue = Math.max(100, ...chartSeries.map((c) => c.revenue));
+  const maxOrders = Math.max(1, ...chartSeries.map((c) => c.orders));
+
+  return (
+    <div className="space-y-8">
+      {/* Header Row */}
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">
+            {isAr ? 'نظرة عامة على المتجر' : 'Dashboard Overview'}
+          </h1>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            {isAr
+              ? 'إحصائيات مباشرة للطلبات والمخزون والعملاء.'
+              : 'Live metrics calculated from orders, inventory, and customers.'}
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => onNavigateModule('tracking')}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold hover:opacity-90 cursor-pointer"
+          >
+            <Truck className="w-3.5 h-3.5" />
+            <span>{isAr ? 'إدارة تتبع الطلبات' : 'Order Tracking'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={load}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{isAr ? 'تحديث' : 'Refresh'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 10 Real KPI Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        {kpiCards.map((card) => (
+          <div
+            key={card.label}
+            className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+          >
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{card.label}</p>
+            <p className="font-display text-xl font-bold text-zinc-950 dark:text-white tabular-nums mt-1.5">
+              {card.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Sales & Orders Charts */}
+      <div className="grid lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
+                {isAr ? 'إيرادات المبيعات (آخر 14 يومًا)' : 'Sales Revenue (Last 14 Days)'}
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {isAr ? 'حجم المبيعات اليومي باستثناء الطلبات الملغاة' : 'Daily EGP volume excluding cancelled orders'}
+              </p>
+            </div>
+            {hoveredIdx !== null && chartSeries[hoveredIdx] && (
+              <div className="text-end tabular-nums">
+                <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">{chartSeries[hoveredIdx].day}</p>
+                <p className="text-sm font-bold text-zinc-950 dark:text-white">
+                  {chartSeries[hoveredIdx].revenue.toLocaleString()} {t('currency')} ({chartSeries[hoveredIdx].orders}{' '}
+                  {isAr ? 'طلب' : 'orders'})
+                </p>
+              </div>
+            )}
+          </div>
+
+          {chartSeries.length === 0 ? (
+            <div className="h-48 flex items-center justify-center text-xs text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg">
+              {isAr ? 'ستظهر أعمدة المبيعات هنا تلقائيًا عند تسجيل الطلبات.' : 'Orders placed will plot revenue bars here automatically.'}
+            </div>
+          ) : (
+            <div className="h-48 flex items-end gap-2 pt-4">
+              {chartSeries.map((pt, idx) => {
+                const heightPct = Math.max(8, Math.round((pt.revenue / maxRevenue) * 100));
+                return (
+                  <div
+                    key={pt.day}
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    className="flex-1 flex flex-col items-center justify-end h-full group cursor-pointer"
+                  >
+                    <div
+                      className="w-full max-w-[36px] rounded-t-md transition-all"
+                      style={{
+                        height: `${heightPct}%`,
+                        backgroundColor: hoveredIdx === idx ? 'var(--brand-accent)' : '#18181B',
+                      }}
+                    />
+                    <span className="text-[10px] font-mono text-zinc-400 mt-2 truncate max-w-full">
+                      {pt.day.slice(5)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-5 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
+            {isAr ? 'معدل الطلبات اليومي' : 'Orders Volume Chart'}
+          </h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6">
+            {isAr ? 'توزيع عدد الطلبات حسب اليوم' : 'Daily order count distribution'}
+          </p>
+
+          {chartSeries.length === 0 ? (
+            <div className="h-48 flex items-center justify-center text-xs text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg">
+              {isAr ? 'لا توجد طلبات مسجلة مؤخرًا.' : 'No recent orders recorded yet.'}
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-48 overflow-y-auto pe-1">
+              {chartSeries.map((pt) => (
+                <div key={pt.day} className="space-y-1">
+                  <div className="flex justify-between text-xs tabular-nums">
+                    <span className="font-mono text-zinc-600 dark:text-zinc-400">{pt.day}</span>
+                    <span className="font-semibold text-zinc-950 dark:text-white">
+                      {pt.orders} {isAr ? 'طلب' : 'orders'}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${Math.round((pt.orders / maxOrders) * 100)}%`,
+                        backgroundColor: 'var(--brand-accent)',
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Recent Orders + Low Stock Alerts */}
+      <div className="grid lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
+              {isAr ? 'أحدث الطلبات' : 'Recent Orders'}
+            </h2>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigateModule('tracking')}
+                className="text-xs font-semibold text-zinc-950 dark:text-white hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Truck className="w-3.5 h-3.5" />
+                <span>{isAr ? 'تتبع الطلبات' : 'Track Orders'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigateModule('orders')}
+                className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>{isAr ? 'عرض الكل' : 'Manage All'}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {recentOrders.length === 0 ? (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 py-8 text-center">
+              {isAr ? 'لا توجد طلبات مسجلة حتى الآن.' : 'No orders placed yet.'}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-start text-xs">
+                <thead className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+                  <tr>
+                    <th className="py-2.5 pe-3 text-start">{isAr ? 'رقم الطلب' : 'Order ID'}</th>
+                    <th className="py-2.5 pe-3 text-start">{isAr ? 'العميل' : 'Customer'}</th>
+                    <th className="py-2.5 pe-3 text-start">{isAr ? 'الدفع' : 'Method'}</th>
+                    <th className="py-2.5 pe-3 text-start">{isAr ? 'الحالة' : 'Status'}</th>
+                    <th className="py-2.5 text-end">{isAr ? 'الإجمالي' : 'Total'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {recentOrders.map((ord) => (
+                    <tr key={ord.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                      <td className="py-3 pe-3 font-mono font-semibold text-zinc-950 dark:text-white">{ord.order_number}</td>
+                      <td className="py-3 pe-3 text-zinc-700 dark:text-zinc-300">{ord.customer_name}</td>
+                      <td className="py-3 pe-3 uppercase text-zinc-500 dark:text-zinc-400">{ord.payment_method}</td>
+                      <td className="py-3 pe-3 text-zinc-800 dark:text-zinc-200">
+                        {getOrderStatusLabel(ord.order_status, lang)}
+                      </td>
+                      <td className="py-3 text-end font-bold tabular-nums text-zinc-950 dark:text-white">
+                        {ord.total_amount.toLocaleString()} {t('currency')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        <div className="lg:col-span-5 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-500" />
+              <span>{isAr ? 'تنبيهات نقص المخزون' : 'Low Stock Alerts'}</span>
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigateModule('inventory')}
+              className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:underline cursor-pointer"
+            >
+              {isAr ? 'إدارة المخزون' : 'Inventory'}
+            </button>
+          </div>
+
+          {lowStockAlerts.length === 0 ? (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 py-8 text-center">
+              {isAr ? 'مخزون جميع المنتجات في وضع جيد.' : 'All products are healthy in stock.'}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {lowStockAlerts.map((item) => (
+                <div key={item.id} className="flex items-center justify-between gap-3 py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 overflow-hidden shrink-0">
+                      <ResilientImage src={item.main_image} alt={item.name} className="w-full h-full object-cover" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-zinc-950 dark:text-white truncate">{item.name}</p>
+                      <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">{item.sku}</p>
+                    </div>
+                  </div>
+                  <span
+                    className={`text-xs font-bold tabular-nums shrink-0 ${
+                      item.stock_quantity <= 0 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'
+                    }`}
+                  >
+                    {isAr ? `متبقي ${item.stock_quantity}` : `${item.stock_quantity} left`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Best Selling + Recent Activities */}
+      <div className="grid lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-6 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white mb-4">
+            {isAr ? 'المنتجات الأكثر مبيعًا' : 'Best Selling Products'}
+          </h2>
+          <div className="space-y-3">
+            {bestSellingProducts.map((p) => (
+              <div key={p.id} className="flex items-center justify-between gap-3 py-2 border-b border-zinc-100 dark:border-zinc-800 last:border-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-lg bg-zinc-100 dark:bg-zinc-800 overflow-hidden shrink-0">
+                    <ResilientImage src={p.main_image} alt={p.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-zinc-950 dark:text-white truncate">{p.name}</p>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                      {(p.sale_price ?? p.regular_price).toLocaleString()} {t('currency')} / {p.stock_quantity}{' '}
+                      {isAr ? 'في المخزون' : 'in stock'}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-zinc-950 dark:text-white tabular-nums shrink-0">
+                  {p.sales_count} {isAr ? 'مبيعات' : 'sold'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white mb-4">
+            {isAr ? 'سجل النشاط' : 'Recent Activity Log'}
+          </h2>
+          {recentActivities.length === 0 ? (
+            <p className="text-sm text-zinc-500 dark:text-zinc-400 py-8 text-center">
+              {isAr ? 'لا توجد حركات مسجلة بعد.' : 'No administrative actions recorded yet.'}
+            </p>
+          ) : (
+            <div className="space-y-3 max-h-64 overflow-y-auto pe-1">
+              {recentActivities.map((act) => (
+                <div key={act.id} className="text-xs border-b border-zinc-100 dark:border-zinc-800 pb-2.5 last:border-0">
+                  <div className="flex justify-between text-zinc-900 dark:text-zinc-100 font-medium">
+                    <span>
+                      {act.user_name} / <span className="font-mono">{act.action}</span>
+                    </span>
+                    <span className="text-zinc-400 font-mono">{act.created_at.slice(0, 16)}</span>
+                  </div>
+                  {act.details && <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">{act.details}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
