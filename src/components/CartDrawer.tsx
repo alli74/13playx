@@ -107,9 +107,9 @@ export function CartDrawer() {
                     setCartDrawerOpen(false);
                     navigate(`/product/${item.slug}`);
                   }}
-                  className="w-20 h-20 rounded-xl bg-zinc-100 border border-zinc-200 overflow-hidden shrink-0 cursor-pointer"
+                  className="w-20 h-20 rounded-xl bg-[#edf0f4] p-1 border border-zinc-200 overflow-hidden shrink-0 cursor-pointer"
                 >
-                  <ResilientImage src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  <ResilientImage src={item.image} alt={item.name} className="w-full h-full object-contain" />
                 </button>
 
                 <div className="flex-1 min-w-0 flex flex-col justify-between">

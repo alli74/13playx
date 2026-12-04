@@ -148,7 +148,13 @@ export function HomePage() {
                 <div className="col-span-5 flex flex-col items-end justify-center">
                   <div className="relative w-full max-w-[172px] sm:max-w-[300px] lg:max-w-[430px] h-[242px] sm:h-[370px] lg:h-[495px] flex items-center justify-center">
                     <HeroFigurine3D
-                      imageSrc="/assets/aistudio/Glamorous_Arab_Performer_Figurine_on_Speaker_Base_e5280e51.png"
+                      imageSrc={
+                        typeof content.imageUrl === 'string' &&
+                        content.imageUrl.trim() &&
+                        !content.imageUrl.includes('hero_collectibles_showcase')
+                          ? content.imageUrl.trim()
+                          : '/assets/aistudio/Glamorous_Arab_Performer_Figurine_on_Speaker_Base_e5280e51.png'
+                      }
                       alt={
                         lang === 'ar'
                           ? 'مجسم 13PlayX المصمم خصيصاً على قاعدة صوتية خشبية'

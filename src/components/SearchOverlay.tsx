@@ -428,11 +428,11 @@ export function SearchOverlay({
                           : 'border-zinc-200/80 hover:border-zinc-950 hover:bg-zinc-50/70'
                       }`}
                     >
-                      <div className="w-16 h-16 rounded-lg bg-zinc-100 border border-zinc-200 overflow-hidden shrink-0">
+                      <div className="w-16 h-16 rounded-lg bg-[#edf0f4] p-1 border border-zinc-200 overflow-hidden shrink-0">
                         <ResilientImage
                           src={product.main_image}
                           alt={localized.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
                         />
                       </div>
 

@@ -80,9 +80,9 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     showDemoNotice: false,
   },
   seo: {
-    metaTitle: '13PlayX | مجسمات شخصيات مصرية تريند كوميدي بالصوت',
+    metaTitle: '13PlayX | مجسمات مصرية تريند بالصوت وميداليات 3D',
     metaDescription:
-      'تسوق مجسمات الشخصيات المصرية الكوميدية والتريند المصنوعة يدويًا بقاعدة خشبية صوتية مدمجة من استوديو 13PlayX مع توصيل لجميع محافظات مصر.',
+      'تسوق مجسمات الشخصيات المصرية الكوميدية بقاعدة خشبية صوتية وميداليات الأبطال ثلاثية الأبعاد من استوديو 13PlayX مع توصيل لجميع محافظات مصر.',
     ogImage: FIGURINE_IMAGES.trendCreator,
   },
 };
@@ -111,7 +111,7 @@ async function runSchemaAndSeed(db: D1Database): Promise<void> {
         .first<{ key: string }>();
       if (hasSettings) {
         const migFlag = await db
-          .prepare("SELECT key FROM store_settings WHERE key = 'catalog_seed_v3'")
+          .prepare("SELECT key FROM store_settings WHERE key = 'catalog_seed_v4'")
           .first<{ key: string }>();
         if (!migFlag) {
           await migrateLegacyDemoCatalogInD1(db);
@@ -457,8 +457,225 @@ async function migrateLegacyDemoCatalogInD1(db: D1Database): Promise<void> {
       db.prepare("UPDATE homepage_sections SET sort_order = 7 WHERE section_key = 'featured_products' AND sort_order = 6"),
       db.prepare("UPDATE homepage_sections SET sort_order = 8 WHERE section_key = 'why_13playx' AND sort_order = 7"),
       db.prepare("UPDATE homepage_sections SET sort_order = 9 WHERE section_key = 'newsletter' AND sort_order = 8"),
+    ]);
+
+    // Sync v2/v3 seeded product copy, materials, tags, and low_stock_threshold so AR & EN localization match localStoreSeed.ts verbatim
+    await db.batch([
+      db
+        .prepare(
+          "UPDATE products SET materials = ?, tags_json = ? WHERE slug = 'el-meallem-sultan' AND materials = 'ريزن عالي الجودة وقاعدة خشبية طبيعية'"
+        )
+        .bind(
+          'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
+          JSON.stringify(['المعلم سلطان', 'كوميدي', 'شاي بالنعناع', 'هدية', 'تريند'])
+        ),
+      db
+        .prepare(
+          "UPDATE products SET short_description = ?, full_description = ? WHERE slug = 'tante-ensherah' AND short_description = 'أشهر رد فعل مصري بالنظارة وفنجان القهوة مع قاعدة صوتية خشبية.'"
+        )
+        .bind(
+          'أشهر رد فعل مصري بالنظارة وفنجان القهوة على قاعدة صوتية خشبية.',
+          'طنط إنشراح بالقفطان الفيروزي المطرز والنظارة وفنجان القهوة وضحكة الدهشة الشهيرة. هدية مضمونة الضحك للمكتب أو البيت مع إمكانية تسجيل صوتك على القاعدة الخشبية.'
+        ),
+      db
+        .prepare(
+          "UPDATE products SET short_description = ?, full_description = ? WHERE slug = 'el-osta-reda' AND short_description = 'حركة الإيد المصرية الشهيرة والسبحة على قاعدة سماعة خشبية.'"
+        )
+        .bind(
+          'بالكاب ونظارة الأفياتور والسبحة وحركة الإيد المصرية الشهيرة.',
+          'الأسطى رضا بالكاب ونظارة الأفياتور والسبحة وحركة «اصبر بس أفهمك» اللي كل مصر عارفاها. هدية تحفة لأصحابك وللمكتب بجودة تلوين استوديو وقاعدة صوتية قابلة للشحن.'
+        ),
+      db
+        .prepare(
+          "UPDATE products SET short_description = ?, full_description = ?, tags_json = ? WHERE slug = 'kimo-trend' AND short_description = 'إصدار 13PlayX بالهودي الأسود والليموني مع موبايل ورينج لايت.'"
+        )
+        .bind(
+          'صانع المحتوى بالهودي الأسود والليموني والموبايل مع رينج لايت.',
+          'كيمو تريند بهودي 13PlayX الأسود والليموني، السماعة حول الرقبة والموبايل بالرينج لايت. مثالي لمكاتب الجيمينج والستريمرز مع إمكانية إضافة صوتك أو تريندك المفضل.',
+          JSON.stringify(['كيمو تريند', 'تيك توك', 'سوشيال ميديا', 'جيمينج', 'كوميدي'])
+        ),
+      db
+        .prepare(
+          "UPDATE products SET short_description = ?, full_description = ?, tags_json = ? WHERE slug = 'sett-el-kol' AND short_description = 'أشهر لقطة في كل بيت مصري بالشبشب الأحمر والنظرة الحاسمة.'"
+        )
+        .bind(
+          'ست الكل في أشهر لقطة بالشبشب الأحمر والمريلة على قاعدة صوتية.',
+          'الحاجة سعاد — أحلى هدية كوميدية لعيد الأم أو لإخواتك وصحابك! تفاصيل المريلة المطرزة والنظارة والشبشب الأحمر الشهير فوق قاعدة خشبية صوتية تسجّل عليها رسالتك أو أشهر جُملها.',
+          JSON.stringify(['الحاجة سعاد', 'ست الكل', 'ماما', 'الشبشب', 'البيت المصري'])
+        ),
+      db
+        .prepare(
+          "UPDATE products SET short_description = ?, full_description = ?, tags_json = ? WHERE slug = 'el-nigm-el-shaabi' AND short_description = 'بدلة ذهبي لامعة ومايك ذهبي وضحكة تشغّل أي قاعدة.'"
+        )
+        .bind(
+          'نجم الفرح الشعبي بالبدلة الذهبي اللامعة والمايك على قاعدة صوتية.',
+          'حمادة أبو الدهب نجم الأفراح الشعبية بجاكيت الترتر الذهبي والمايك والسلسلة الفرعونية ووقفة المسرح. مزوّد بقاعدة خشبية بسماعة عالية النقاء لأشهر الإفيهات أو صوتك الخاص.',
+          JSON.stringify(['حمادة أبو الدهب', 'فرح شعبي', 'تريند', 'كوميدي', 'مايك'])
+        ),
+      db.prepare("UPDATE products SET low_stock_threshold = 4 WHERE slug IN ('el-nigm-el-shaabi', 'tarab-star-edition') AND low_stock_threshold = 5"),
+      db.prepare("UPDATE products SET low_stock_threshold = 8 WHERE slug IN ('batman-3d-keychain', 'spiderman-3d-keychain') AND low_stock_threshold = 5"),
+      db.prepare("UPDATE products SET low_stock_threshold = 6 WHERE slug IN ('ironman-3d-keychain', 'deadpool-3d-keychain', 'hulk-3d-keychain') AND low_stock_threshold = 5"),
+    ]);
+
+    // Sync legacy v1/v2 CMS pages (and replace deleted promo_workshop_banner hero image) without touching custom edits
+    await db.batch([
+      db
+        .prepare(
+          `UPDATE cms_pages
+           SET subtitle = ?, body_markdown = ?, hero_image_url = ?
+           WHERE slug = 'about-us'
+             AND (
+               hero_image_url LIKE '%promo_workshop_banner%'
+               OR subtitle LIKE '%بلاستيكية%'
+               OR subtitle = 'مجسمات شخصيات مصرية كوميدية مصنوعة يدويًا بقاعدة صوتية مدمجة.'
+             )`
+        )
+        .bind(
+          'مجسمات شخصيات مصرية كوميدية بالصوت وميداليات 3D فاخرة.',
+          `بدأت فكرة 13PlayX لتقديم هدايا ومجسمات مختلفة بروح مصرية خفيفة الدم وجودة استوديو عالية.\n\nكل مجسم يُصب ويُلوّن بعناية ويقف على قاعدة خشبية طبيعية مزوّدة بسماعة مدمجة يمكنك تشغيل إفيهات كوميدية عليها أو إضافة تسجيلك الصوتي الخاص، كما نوفر تشكيلة مميزة من الميداليات ثلاثية الأبعاد لأشهر الأبطال.\n\nنراجع كل قطعة قبل التغليف والشحن لضمان وصولها كهدية مثالية لجميع محافظات مصر.`,
+          FIGURINE_IMAGES.trendCreator
+        ),
+      db
+        .prepare(
+          `UPDATE cms_pages
+           SET body_markdown = ?
+           WHERE slug = 'contact-us' AND body_markdown LIKE '%أو التوافر؟%'`
+        )
+        .bind(
+          `هل لديك استفسار عن المقاسات أو إضافة صوتك الخاص أو حالة طلبك؟\n\nواتساب وهاتف: 01554941515\nالبريد الإلكتروني: support@13playx.com\nساعات العمل: من السبت إلى الخميس، من 10 صباحًا حتى 8 مساءً بتوقيت القاهرة.\n\nيرجى تجهيز رقم الطلب عند التواصل معنا حتى نتمكن من مساعدتك بأسرع وقت.`
+        ),
+      db
+        .prepare(
+          `UPDATE cms_pages
+           SET body_markdown = ?
+           WHERE slug = 'terms-conditions' AND body_markdown LIKE '%نموذج تجريبي%'`
+        )
+        .bind(
+          `جميع الأسعار في متجر 13PlayX معروضة بالجنيه المصري. يبدأ تجهيز المجسمات المخصصة بالصوت بعد تأكيد ديبوزيت 50% أو كامل المبلغ عبر إنستاباي.\n\nيتم تحديث المخزون تلقائيًا مع كل طلب مؤكد.`
+        ),
+      db
+        .prepare(
+          `UPDATE cms_pages
+           SET body_markdown = ?
+           WHERE slug = 'return-policy' AND body_markdown LIKE '%نقص في الملحقات%'`
+        )
+        .bind(
+          `يرجى فحص الطرد عند الاستلام. في حال وصول أي مجسم بتلف ناتج عن الشحن أو مشكلة في الصوت، تواصل معنا عبر واتساب (01554941515) خلال 48 ساعة مع صور واضحة ليتم استبدال القطعة فورًا.\n\nيشترط للاسترجاع أن يكون المنتج غير مستخدم وفي عبوته الأصلية.`
+        ),
+    ]);
+
+    // Sync stale v1/v2 store_settings strings & remove broken hero_collectibles_showcase ogImage (preserving contact/payment/shipping customizations)
+    const settingsRow = await db
+      .prepare("SELECT value_json FROM store_settings WHERE key = 'store_settings'")
+      .first<{ value_json: string }>();
+    if (settingsRow?.value_json) {
+      try {
+        const parsed = JSON.parse(settingsRow.value_json) as Partial<StoreSettings>;
+        let changed = false;
+        const general = { ...DEFAULT_STORE_SETTINGS.general, ...(parsed.general || {}) };
+        if (
+          !general.tagline ||
+          general.tagline === 'مجسمات وتصميمات ألعاب بجودة استوديو' ||
+          general.tagline.includes('بلاستيك')
+        ) {
+          general.tagline = DEFAULT_STORE_SETTINGS.general.tagline;
+          changed = true;
+        }
+        if (
+          !general.description ||
+          general.description.includes('بلاستيكية') ||
+          general.description.includes('الميكا')
+        ) {
+          general.description = DEFAULT_STORE_SETTINGS.general.description;
+          changed = true;
+        }
+
+        const appearance = { ...DEFAULT_STORE_SETTINGS.appearance, ...(parsed.appearance || {}) };
+        if (appearance.showDemoNotice !== false) {
+          appearance.showDemoNotice = false;
+          changed = true;
+        }
+
+        const seo = { ...DEFAULT_STORE_SETTINGS.seo, ...(parsed.seo || {}) };
+        if (
+          !seo.metaTitle ||
+          seo.metaTitle === '13PlayX | متجر المجسمات وتصميمات الألعاب' ||
+          seo.metaTitle === '13PlayX | مجسمات شخصيات مصرية تريند كوميدي بالصوت'
+        ) {
+          seo.metaTitle = DEFAULT_STORE_SETTINGS.seo.metaTitle;
+          changed = true;
+        }
+        if (
+          !seo.metaDescription ||
+          seo.metaDescription.includes('الميكا') ||
+          seo.metaDescription.includes('بلاستيكية') ||
+          seo.metaDescription ===
+            'تسوق مجسمات الشخصيات المصرية الكوميدية والتريند المصنوعة يدويًا بقاعدة خشبية صوتية مدمجة من استوديو 13PlayX مع توصيل لجميع محافظات مصر.'
+        ) {
+          seo.metaDescription = DEFAULT_STORE_SETTINGS.seo.metaDescription;
+          changed = true;
+        }
+        if (
+          !seo.ogImage ||
+          seo.ogImage.includes('hero_collectibles_showcase') ||
+          seo.ogImage.includes('promo_workshop_banner')
+        ) {
+          seo.ogImage = DEFAULT_STORE_SETTINGS.seo.ogImage;
+          changed = true;
+        }
+
+        if (changed) {
+          const nextSettings: StoreSettings = {
+            general,
+            payment: { ...DEFAULT_STORE_SETTINGS.payment, ...(parsed.payment || {}) },
+            shipping: {
+              ...DEFAULT_STORE_SETTINGS.shipping,
+              ...(parsed.shipping || {}),
+              governorateRates: {
+                ...DEFAULT_STORE_SETTINGS.shipping.governorateRates,
+                ...(parsed.shipping?.governorateRates || {}),
+              },
+            },
+            appearance,
+            seo,
+          };
+          await db
+            .prepare("INSERT OR REPLACE INTO store_settings (key, value_json, updated_at) VALUES ('store_settings', ?, datetime('now'))")
+            .bind(JSON.stringify(nextSettings))
+            .run();
+        }
+      } catch {
+        // Leave existing settings intact on parse failure
+      }
+    }
+
+    // Guard hero & promo_banner section images against deleted legacy placeholders
+    const sectionsCheck = await db
+      .prepare("SELECT section_key, content_json FROM homepage_sections WHERE section_key IN ('hero', 'promo_banner')")
+      .all<{ section_key: string; content_json: string }>();
+    for (const s of sectionsCheck.results || []) {
+      if (
+        s.content_json.includes('hero_collectibles_showcase') ||
+        s.content_json.includes('promo_workshop_banner')
+      ) {
+        try {
+          const c = JSON.parse(s.content_json) as Record<string, unknown>;
+          c.imageUrl =
+            s.section_key === 'hero' ? FIGURINE_IMAGES.tarabDiva : FIGURINE_IMAGES.trendCreator;
+          await db
+            .prepare("UPDATE homepage_sections SET content_json = ?, updated_at = datetime('now') WHERE section_key = ?")
+            .bind(JSON.stringify(c), s.section_key)
+            .run();
+        } catch {
+          // ignore malformed JSON
+        }
+      }
+    }
+
+    await db.batch([
       db.prepare("INSERT OR REPLACE INTO store_settings (key, value_json) VALUES ('catalog_seed_v2', 'true')"),
       db.prepare("INSERT OR REPLACE INTO store_settings (key, value_json) VALUES ('catalog_seed_v3', 'true')"),
+      db.prepare("INSERT OR REPLACE INTO store_settings (key, value_json) VALUES ('catalog_seed_v4', 'true')"),
     ]);
   } catch {
     // Non-fatal: keep serving existing records
@@ -479,6 +696,7 @@ async function seedIfEmpty(db: D1Database): Promise<void> {
   await db.batch([
     db.prepare("INSERT OR IGNORE INTO store_settings (key, value_json) VALUES ('catalog_seed_v2', 'true')"),
     db.prepare("INSERT OR IGNORE INTO store_settings (key, value_json) VALUES ('catalog_seed_v3', 'true')"),
+    db.prepare("INSERT OR IGNORE INTO store_settings (key, value_json) VALUES ('catalog_seed_v4', 'true')"),
   ]);
 
   const cmsRow = await db.prepare('SELECT COUNT(*) as cnt FROM cms_pages').first<{ cnt: number }>();
@@ -489,8 +707,8 @@ async function seedIfEmpty(db: D1Database): Promise<void> {
         .bind(
           'about-us',
           'عن 13PlayX',
-          'مجسمات شخصيات مصرية كوميدية مصنوعة يدويًا بقاعدة صوتية مدمجة.',
-          `بدأت فكرة 13PlayX لتقديم هدايا ومجسمات مختلفة بروح مصرية خفيفة الدم وجودة استوديو عالية.\n\nكل مجسم يُصب ويُلوّن بعناية ويقف على قاعدة خشبية طبيعية مزوّدة بسماعة مدمجة يمكنك تشغيل إفيهات كوميدية عليها أو إضافة تسجيلك الصوتي الخاص.\n\nنراجع كل قطعة قبل التغليف والشحن لضمان وصولها كهدية مثالية لجميع محافظات مصر.`,
+          'مجسمات شخصيات مصرية كوميدية بالصوت وميداليات 3D فاخرة.',
+          `بدأت فكرة 13PlayX لتقديم هدايا ومجسمات مختلفة بروح مصرية خفيفة الدم وجودة استوديو عالية.\n\nكل مجسم يُصب ويُلوّن بعناية ويقف على قاعدة خشبية طبيعية مزوّدة بسماعة مدمجة يمكنك تشغيل إفيهات كوميدية عليها أو إضافة تسجيلك الصوتي الخاص، كما نوفر تشكيلة مميزة من الميداليات ثلاثية الأبعاد لأشهر الأبطال.\n\nنراجع كل قطعة قبل التغليف والشحن لضمان وصولها كهدية مثالية لجميع محافظات مصر.`,
           FIGURINE_IMAGES.trendCreator
         ),
       db
@@ -589,6 +807,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         regularPrice: 1450,
         salePrice: 1190,
         stock: 22,
+        lowStockThreshold: 5,
         featured: 1,
         newArrival: 1,
         bestSeller: 0,
@@ -598,9 +817,9 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
           { label: 'القاعدة', value: 'خشب زان بسماعة وزرار تشغيل' },
         ],
         dimensions: '18 × 10 سم',
-        materials: 'ريزن عالي الجودة وقاعدة خشبية طبيعية',
+        materials: 'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
         careInfo: 'يُمسح بقطعة قماش جافة ناعمة.',
-        tags: ['كوميدي', 'المعلم', 'شاي بالنعناع', 'هدية', 'تريند'],
+        tags: ['المعلم سلطان', 'كوميدي', 'شاي بالنعناع', 'هدية', 'تريند'],
         salesCount: 94,
         viewsCount: 680,
         variants: [
@@ -613,12 +832,13 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         slug: 'tante-ensherah',
         sku: '13PX-EG02',
         categoryId: catMap.get('egyptian-home') || null,
-        shortDesc: 'أشهر رد فعل مصري بالنظارة وفنجان القهوة مع قاعدة صوتية خشبية.',
+        shortDesc: 'أشهر رد فعل مصري بالنظارة وفنجان القهوة على قاعدة صوتية خشبية.',
         fullDesc:
-          'مجسم طنط إنشراح بتفاصيل القفطان المطرز والنظارة وفنجان القهوة وضحكة الدهشة الشهيرة. قطعة ديكور وهدية مضمونة الضحك للمكتب أو البيت مع إمكانية تسجيل صوتك على القاعدة الخشبية.',
+          'طنط إنشراح بالقفطان الفيروزي المطرز والنظارة وفنجان القهوة وضحكة الدهشة الشهيرة. هدية مضمونة الضحك للمكتب أو البيت مع إمكانية تسجيل صوتك على القاعدة الخشبية.',
         regularPrice: 1490,
         salePrice: 1250,
         stock: 19,
+        lowStockThreshold: 5,
         featured: 0,
         newArrival: 1,
         bestSeller: 1,
@@ -643,12 +863,13 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         slug: 'el-osta-reda',
         sku: '13PX-EG03',
         categoryId: catMap.get('comedy-icons') || null,
-        shortDesc: 'حركة الإيد المصرية الشهيرة والسبحة على قاعدة سماعة خشبية.',
+        shortDesc: 'بالكاب ونظارة الأفياتور والسبحة وحركة الإيد المصرية الشهيرة.',
         fullDesc:
-          'الأسطى رضا بالكاب ونظارة الأفياتور والسبحة وحركة «اصبر بس أفهمك» اللي كل مصر عارفاها! هدية تحفة لأصحابك وللمكتب بجودة تلوين استوديو وقاعدة صوتية قابلة للشحن.',
+          'الأسطى رضا بالكاب ونظارة الأفياتور والسبحة وحركة «اصبر بس أفهمك» اللي كل مصر عارفاها. هدية تحفة لأصحابك وللمكتب بجودة تلوين استوديو وقاعدة صوتية قابلة للشحن.',
         regularPrice: 1390,
         salePrice: 1150,
         stock: 16,
+        lowStockThreshold: 5,
         featured: 1,
         newArrival: 1,
         bestSeller: 0,
@@ -673,12 +894,13 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         slug: 'kimo-trend',
         sku: '13PX-EG04',
         categoryId: catMap.get('viral-trends') || null,
-        shortDesc: 'إصدار 13PlayX بالهودي الأسود والليموني مع موبايل ورينج لايت.',
+        shortDesc: 'صانع المحتوى بالهودي الأسود والليموني والموبايل مع رينج لايت.',
         fullDesc:
-          'كيمو صانع المحتوى الكوميدي بالهودي المميز بألوان 13PlayX، السماعة حول الرقبة والموبايل بالرينج لايت. مثالي لمكاتب الجيمينج والستريمرز مع إمكانية إضافة صوتك أو تريندك المفضل.',
+          'كيمو تريند بهودي 13PlayX الأسود والليموني، السماعة حول الرقبة والموبايل بالرينج لايت. مثالي لمكاتب الجيمينج والستريمرز مع إمكانية إضافة صوتك أو تريندك المفضل.',
         regularPrice: 1550,
         salePrice: 1290,
         stock: 25,
+        lowStockThreshold: 5,
         featured: 0,
         newArrival: 1,
         bestSeller: 0,
@@ -690,7 +912,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         dimensions: '19.5 × 10 سم',
         materials: 'ريزن تشطيب مطفي وقاعدة خشب طبيعي',
         careInfo: 'يُمسح بقطعة قماش جافة خالية من الوبر.',
-        tags: ['تريند', 'تيك توك', 'سوشيال ميديا', 'جيمينج', 'كوميدي'],
+        tags: ['كيمو تريند', 'تيك توك', 'سوشيال ميديا', 'جيمينج', 'كوميدي'],
         salesCount: 88,
         viewsCount: 710,
         variants: [
@@ -703,12 +925,13 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         slug: 'sett-el-kol',
         sku: '13PX-EG05',
         categoryId: catMap.get('egyptian-home') || null,
-        shortDesc: 'أشهر لقطة في كل بيت مصري بالشبشب الأحمر والنظرة الحاسمة.',
+        shortDesc: 'ست الكل في أشهر لقطة بالشبشب الأحمر والمريلة على قاعدة صوتية.',
         fullDesc:
-          'أحلى هدية كوميدية لعيد الأم أو لأخواتك وصحابك! مجسم ست الكل بتفاصيل المريلة المطرزة والنظارة والشبشب الأحمر الشهير فوق قاعدة خشبية صوتية تسجّل عليها رسالتك أو أشهر جُملها.',
+          'الحاجة سعاد — أحلى هدية كوميدية لعيد الأم أو لإخواتك وصحابك! تفاصيل المريلة المطرزة والنظارة والشبشب الأحمر الشهير فوق قاعدة خشبية صوتية تسجّل عليها رسالتك أو أشهر جُملها.',
         regularPrice: 1450,
         salePrice: 1190,
         stock: 20,
+        lowStockThreshold: 5,
         featured: 1,
         newArrival: 0,
         bestSeller: 1,
@@ -720,7 +943,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         dimensions: '19 × 10 سم',
         materials: 'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
         careInfo: 'يُمسح بقطعة قماش جافة ناعمة.',
-        tags: ['ست الكل', 'ماما', 'الشبشب', 'البيت المصري', 'هدية'],
+        tags: ['الحاجة سعاد', 'ست الكل', 'ماما', 'الشبشب', 'البيت المصري'],
         salesCount: 145,
         viewsCount: 980,
         variants: [
@@ -733,12 +956,13 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         slug: 'el-nigm-el-shaabi',
         sku: '13PX-EG06',
         categoryId: catMap.get('shaabi-tarab') || null,
-        shortDesc: 'بدلة ذهبي لامعة ومايك ذهبي وضحكة تشغّل أي قاعدة.',
+        shortDesc: 'نجم الفرح الشعبي بالبدلة الذهبي اللامعة والمايك على قاعدة صوتية.',
         fullDesc:
-          'نجم الأفراح والمهرجانات الكوميدي بجاكيت الترتر الذهبي والمايك والقلادة الفرعونية ووقفة المسرح الأسطورية. مزوّد بقاعدة خشبية بسماعة عالية النقاء لأشهر الإفيهات أو صوتك الخاص.',
+          'حمادة أبو الدهب نجم الأفراح الشعبية بجاكيت الترتر الذهبي والمايك والسلسلة الفرعونية ووقفة المسرح. مزوّد بقاعدة خشبية بسماعة عالية النقاء لأشهر الإفيهات أو صوتك الخاص.',
         regularPrice: 1650,
         salePrice: 1390,
         stock: 14,
+        lowStockThreshold: 4,
         featured: 0,
         newArrival: 0,
         bestSeller: 1,
@@ -750,7 +974,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         dimensions: '20 × 10.5 سم',
         materials: 'ريزن بلمسة ذهبية معدنية وقاعدة خشب طبيعي',
         careInfo: 'يُنظف بفرشاة جافة للحفاظ على لمعة الذهبي.',
-        tags: ['فرح شعبي', 'تريند', 'كوميدي', 'مايك', 'هدية'],
+        tags: ['حمادة أبو الدهب', 'فرح شعبي', 'تريند', 'كوميدي', 'مايك'],
         salesCount: 103,
         viewsCount: 740,
         variants: [
@@ -769,6 +993,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         regularPrice: 1890,
         salePrice: 1590,
         stock: 12,
+        lowStockThreshold: 4,
         featured: 1,
         newArrival: 0,
         bestSeller: 0,
@@ -799,6 +1024,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         regularPrice: 220,
         salePrice: 165,
         stock: 45,
+        lowStockThreshold: 8,
         featured: 0,
         newArrival: 0,
         bestSeller: 1,
@@ -829,6 +1055,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         regularPrice: 220,
         salePrice: 165,
         stock: 42,
+        lowStockThreshold: 8,
         featured: 0,
         newArrival: 0,
         bestSeller: 0,
@@ -859,6 +1086,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         regularPrice: 240,
         salePrice: 185,
         stock: 36,
+        lowStockThreshold: 6,
         featured: 0,
         newArrival: 0,
         bestSeller: 0,
@@ -889,6 +1117,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         regularPrice: 230,
         salePrice: 175,
         stock: 38,
+        lowStockThreshold: 6,
         featured: 0,
         newArrival: 0,
         bestSeller: 0,
@@ -919,6 +1148,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
         regularPrice: 220,
         salePrice: 165,
         stock: 34,
+        lowStockThreshold: 6,
         featured: 0,
         newArrival: 0,
         bestSeller: 0,
@@ -960,7 +1190,7 @@ async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Pro
           p.regularPrice,
           p.salePrice,
           p.stock,
-          5,
+          p.lowStockThreshold,
           'published',
           p.featured,
           p.newArrival,

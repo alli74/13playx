@@ -185,8 +185,8 @@ export function applyRouteSeo({
     description:
       lang === 'ar'
         ? settings?.general?.description ||
-          'متجر 13PlayX لتصميم وتنفيذ المجسمات والمنتجات البلاستيكية وعالم الألعاب بتفاصيل متقنة.'
-        : 'Precision-molded articulated gaming figures, mecha collectibles, and designer polymer toys crafted by 13PlayX Studio.',
+          'متجر 13PlayX لمجسمات الشخصيات المصرية الكوميدية بقاعدة خشبية صوتية قابلة لإضافة صوتك الخاص، مع تشكيلة ميداليات ثلاثية الأبعاد لأشهر الأبطال.'
+        : 'Hand-painted Egyptian comedy figurines on wooden audio speaker bases and 3D superhero keychains crafted by 13PlayX Studio.',
     ...(settings?.general?.email ? { email: settings.general.email } : {}),
     ...(settings?.general?.phone ? { telephone: settings.general.phone } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
@@ -212,13 +212,13 @@ export function applyRouteSeo({
 
   let title =
     lang === 'ar'
-      ? settings?.seo?.metaTitle || `${storeName} | متجر المجسمات وتصميمات الألعاب`
-      : `${storeName} | Gaming Collectibles & Designer Figures`;
+      ? settings?.seo?.metaTitle || `${storeName} | مجسمات مصرية تريند بالصوت وميداليات 3D`
+      : `${storeName} | Trending Egyptian Comedy Figures & 3D Keychains`;
   let description =
     lang === 'ar'
       ? settings?.seo?.metaDescription ||
-        'تسوق مجسمات الألعاب المتحركة ونماذج الميكا والمنتجات البلاستيكية المصممة في استوديو 13PlayX مع توصيل لجميع محافظات مصر.'
-      : 'Shop articulated mecha figures, cyber beasts, and precision-molded designer collectibles crafted by 13PlayX Studio with nationwide Egypt delivery.';
+        'تسوق مجسمات الشخصيات المصرية الكوميدية بقاعدة خشبية صوتية وميداليات الأبطال ثلاثية الأبعاد من استوديو 13PlayX مع توصيل لجميع محافظات مصر.'
+      : 'Shop hand-painted Egyptian comedy figurines on wooden audio speaker bases and 3D superhero keychains from 13PlayX Studio with nationwide Egypt delivery.';
   let canonicalUrl = `${origin}/`;
   let ogType: 'website' | 'product' | 'article' = 'website';
   let ogImage = defaultOgImg;
@@ -301,8 +301,8 @@ export function applyRouteSeo({
       title = lang === 'ar' ? `كل المنتجات | ${storeName}` : `Collector Catalog | ${storeName}`;
       description =
         lang === 'ar'
-          ? 'تصفح جميع مجسمات الألعاب والميكا والوحوش السيبرانية والفينيل الفني من استوديو 13PlayX.'
-          : 'Browse all precision-molded mecha figures, cyber beasts, designer vinyl, and scale models at 13PlayX.';
+          ? 'تصفح جميع مجسمات الشخصيات المصرية الكوميدية بقاعدة صوتية وميداليات الأبطال ثلاثية الأبعاد من استوديو 13PlayX.'
+          : 'Browse all Egyptian comedy audio figurines and 3D superhero keychains from 13PlayX Studio.';
     }
 
     if (hasFacetParams && !isStaging) {

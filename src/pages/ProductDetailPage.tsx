@@ -94,7 +94,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-pulse grid lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-7 aspect-[4/3] bg-zinc-100 rounded-2xl" />
+        <div className="lg:col-span-7 aspect-square sm:aspect-[5/4] bg-zinc-100 rounded-2xl" />
         <div className="lg:col-span-5 space-y-4">
           <div className="h-4 w-1/3 bg-zinc-200 rounded" />
           <div className="h-8 w-3/4 bg-zinc-200 rounded" />

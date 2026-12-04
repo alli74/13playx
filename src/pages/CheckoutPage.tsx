@@ -584,8 +584,8 @@ export function CheckoutPage({ onOrderCreated }: { onOrderCreated: (order: Order
           <div className="divide-y divide-zinc-200 max-h-80 overflow-y-auto pe-1">
             {cart.map((item) => (
               <div key={`${item.productId}-${item.variantLabel || 'def'}`} className="py-3 flex items-center gap-3">
-                <div className="w-14 h-14 rounded-lg bg-white border border-zinc-200 overflow-hidden shrink-0">
-                  <ResilientImage src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                <div className="w-14 h-14 rounded-lg bg-[#edf0f4] p-0.5 border border-zinc-200 overflow-hidden shrink-0">
+                  <ResilientImage src={item.image} alt={item.name} className="w-full h-full object-contain" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-zinc-950 truncate">{item.name}</p>

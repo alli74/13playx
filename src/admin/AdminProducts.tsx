@@ -890,7 +890,7 @@ export function AdminProducts() {
                           type="text"
                           value={tagsInput}
                           onChange={(e) => setTagsInput(e.target.value)}
-                          placeholder="Mecha, Articulated, Limited"
+                          placeholder="كوميدي, تريند, هدية, ميدالية"
                           className="w-full h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs text-zinc-950 dark:text-white"
                         />
                       </div>

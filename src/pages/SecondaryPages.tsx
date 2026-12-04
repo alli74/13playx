@@ -364,8 +364,8 @@ export function TrackOrderPage() {
                 {order.items.map((item) => (
                   <div key={item.id} className="px-4 py-3 flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-lg bg-zinc-100 overflow-hidden shrink-0">
-                        <ResilientImage src={item.product_image} alt={item.product_name} className="w-full h-full object-cover" />
+                      <div className="w-10 h-10 rounded-lg bg-[#edf0f4] p-0.5 overflow-hidden shrink-0">
+                        <ResilientImage src={item.product_image} alt={item.product_name} className="w-full h-full object-contain" />
                       </div>
                       <div className="min-w-0">
                         <p className="font-semibold text-zinc-950 truncate">{item.product_name}</p>
@@ -624,13 +624,13 @@ export function CmsPageView({ slug }: { slug: string }) {
       </header>
 
       {page.hero_image_url && (
-        <div className="aspect-[16/9] rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100">
+        <div className="aspect-[16/9] max-h-[380px] w-full rounded-2xl overflow-hidden border border-zinc-200 bg-[#edf0f4] p-4 sm:p-6 flex items-center justify-center">
           <ResilientImage
             src={page.hero_image_url}
             alt={`${localizedPage.title} — 13PlayX`}
             loading="eager"
             fetchPriority="high"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         </div>
       )}

@@ -265,7 +265,7 @@ export const TRANSLATIONS = {
     footerPrivacy: 'سياسة الخصوصية',
     footerTerms: 'الشروط والأحكام',
     footerWhatsappBtn: 'تواصل عبر واتساب',
-    footerDescDefault: 'متجر 13PlayX لتصميم وبيع المجسمات والمنتجات البلاستيكية بتفاصيل دقيقة وجودة عالية.',
+    footerDescDefault: 'مجسمات شخصيات مصرية كوميدية بقاعدة خشبية صوتية وميداليات أبطال ثلاثية الأبعاد.',
     allRights: 'جميع الحقوق محفوظة.',
     // Admin translations
     adminTitle: 'إدارة 13PlayX',

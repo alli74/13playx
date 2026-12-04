@@ -436,8 +436,8 @@ export function ShopPage() {
                             }}
                             className="w-full flex items-center gap-3 p-2 rounded-xl border border-transparent hover:border-zinc-200 hover:bg-zinc-50 text-start transition-colors cursor-pointer"
                           >
-                            <div className="w-11 h-11 rounded-lg bg-zinc-100 overflow-hidden shrink-0">
-                              <ResilientImage src={p.main_image} alt={localized.name} className="w-full h-full object-cover" />
+                            <div className="w-11 h-11 rounded-lg bg-[#edf0f4] p-0.5 overflow-hidden shrink-0">
+                              <ResilientImage src={p.main_image} alt={localized.name} className="w-full h-full object-contain" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-bold text-zinc-950 truncate">
@@ -527,7 +527,7 @@ export function ShopPage() {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="rounded-2xl border border-zinc-200 overflow-hidden animate-pulse">
-                  <div className="aspect-[4/3] bg-zinc-100" />
+                  <div className="aspect-square bg-zinc-100" />
                   <div className="p-4 space-y-2.5">
                     <div className="h-3 w-1/3 bg-zinc-200 rounded" />
                     <div className="h-4 w-3/4 bg-zinc-200 rounded" />

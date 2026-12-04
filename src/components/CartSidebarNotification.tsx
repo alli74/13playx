@@ -96,12 +96,12 @@ export function CartSidebarNotification() {
             dismissCartNotification();
             navigate(`/product/${cartNotification.slug}`);
           }}
-          className="w-16 h-16 rounded-xl bg-zinc-900 border border-white/10 overflow-hidden shrink-0 cursor-pointer focus-visible:outline-white"
+          className="w-16 h-16 rounded-xl bg-[#edf0f4] p-1 border border-white/15 overflow-hidden shrink-0 cursor-pointer focus-visible:outline-white"
         >
           <ResilientImage
             src={cartNotification.image}
             alt={cartNotification.name}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         </button>
 
