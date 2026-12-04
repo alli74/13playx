@@ -601,7 +601,7 @@ export const TRANSLATIONS = {
     footerPrivacy: 'Privacy Policy',
     footerTerms: 'Terms & Conditions',
     footerWhatsappBtn: 'WhatsApp Support',
-    footerDescDefault: 'Precision-molded articulated gaming figures, mecha collectibles, and studio-grade designer polymer toys.',
+    footerDescDefault: 'Trending Egyptian comedy figurines on wooden audio bases and 3D collectible hero keychains.',
     allRights: 'All rights reserved.',
     adminTitle: '13PlayX Admin',
     adminSub: 'Admin Console',
@@ -751,57 +751,62 @@ const SEEDED_EN_SECTIONS: Record<
   }
 > = {
   hero: {
-    title: 'Precision Collectibles Built for Display',
-    subtitle: 'Articulated mecha figures, cyber creatures, and designer polymer toys crafted by 13PlayX Studio.',
-    kicker: '13PlayX Collector Series',
-    primaryCtaLabel: 'Shop Now',
-    secondaryCtaLabel: 'Explore Products',
+    title: 'Trending Egyptian Comedy Figures That Speak',
+    subtitle: 'Hand-painted viral Egyptian comedy figurines standing on warm wooden speaker bases — ready with laughs or your own voice.',
+    kicker: '13PlayX Studio · Egyptian Editions',
+    primaryCtaLabel: 'Shop Figures',
+    secondaryCtaLabel: 'Best Sellers',
   },
   categories: {
     title: 'Shop by Collection',
-    subtitle: 'Explore molded polymer lines across mecha armor, cyber beasts, and designer vinyl.',
+    subtitle: 'Explore Egyptian comedy figurines and 3D superhero keychains.',
   },
   new_arrivals: {
     title: 'New Arrivals',
-    subtitle: 'Freshly released figures and limited batch drops.',
+    subtitle: 'Latest trending Egyptian comedy figurines in the store.',
   },
   promo_banner: {
-    title: 'Studio Molded, Collector Approved',
+    title: 'Add Your Own Voice or Favorite Catchphrase',
     subtitle: 'Use code PLAY10 at checkout for 10% off your first order across Egypt.',
-    ctaLabel: 'Browse Catalog',
-    badgeText: 'Limited Studio Drop',
+    ctaLabel: 'Browse Offers',
+    badgeText: 'Custom Voice Base',
+  },
+  keychains_collection: {
+    title: '3D Hero Keychains',
+    subtitle: 'Batman, Spider-Man, Iron Man, Deadpool & Hulk in durable 3D PVC with metal rings.',
   },
   best_sellers: {
     title: 'Best Sellers',
-    subtitle: 'Most popular 13PlayX figures among collectors right now.',
+    subtitle: 'Most popular Egyptian comedy gifts & 3D keychains right now.',
   },
   featured_products: {
     title: 'Featured Editions',
-    subtitle: 'Selected flagship figures from the 13PlayX studio line.',
+    subtitle: 'Signature 13PlayX characters with integrated wooden audio bases.',
   },
   why_13playx: {
     title: 'Why 13PlayX',
-    subtitle: 'Every piece goes through careful inspection before packing and shipping.',
+    subtitle: 'Every figurine and speaker base is checked before packing and shipping.',
     items: [
-      { title: 'Original Designs', description: 'Distinct silhouettes with sharp detailing and balanced proportions.' },
-      { title: 'Durable Polymer', description: 'High-density ABS and solid joints built to hold poses securely.' },
-      { title: 'Safe Packaging', description: 'Foam-protected boxes shipped across all Egyptian governorates.' },
-      { title: 'Direct Support', description: 'Fast WhatsApp assistance and verified InstaPay checkout.' },
+      { title: 'Viral Egyptian Icons', description: 'Hilarious caricature detailing and hand-painted studio finishes.' },
+      { title: 'Wooden Audio Base', description: 'Built-in clear speaker with comedy lines or your own voice recording.' },
+      { title: 'Gift-Safe Packaging', description: 'Foam-protected boxes shipped safely across all of Egypt.' },
+      { title: 'Fast Direct Ordering', description: '50% deposit via InstaPay or quick confirmation on WhatsApp.' },
     ],
   },
   newsletter: {
-    title: 'Join the Drop List',
-    subtitle: 'Get notified first when new limited batches open for order.',
+    title: 'Join the New Drops List',
+    subtitle: 'Be first to know when new characters and 3D keychains arrive.',
     placeholder: 'Enter your email address',
     buttonLabel: 'Subscribe',
   },
 };
 
 const SEEDED_EN_CATEGORIES: Record<string, { name: string; description: string }> = {
-  'mecha-armor': { name: 'Mecha & Armor', description: 'Multi-jointed 1/12 scale armored figures with tactical accessories.' },
-  'cyber-beasts': { name: 'Cyber Beasts', description: 'Articulated robotic creatures molded in high-density ABS.' },
-  'designer-vinyl': { name: 'Designer Vinyl', description: 'Geometric art toys with matte and satin studio finishes.' },
-  'scale-vehicles': { name: 'Scale Vehicles', description: 'Precision-molded display scale car models.' },
+  'comedy-icons': { name: 'Comedy Icons', description: 'Caricature figurines of beloved Egyptian street & cafe personalities.' },
+  'egyptian-home': { name: 'Egyptian Home', description: 'Funniest Egyptian family & neighbor characters with audio bases.' },
+  'viral-trends': { name: 'Viral Trends', description: 'Figurines inspired by trending Egyptian social media comedy.' },
+  'shaabi-tarab': { name: 'Shaabi & Tarab', description: 'Festive wedding & tarab stage stars on wooden speaker bases.' },
+  keychains: { name: 'Keychains', description: 'Premium 3D superhero keychains with metal rings & silicone straps.' },
 };
 
 const SEEDED_EN_PRODUCTS: Record<
@@ -818,62 +823,220 @@ const SEEDED_EN_PRODUCTS: Record<
     variantMap?: Record<string, { name: string; option_value: string }>;
   }
 > = {
-  'cyber-beast-mk-iv': {
-    name: 'Cyber Beast MK-IV',
-    short_description: 'Articulated obsidian cyber panther figure with electric lime accents.',
+  'el-meallem-sultan': {
+    name: 'El-Meallem Sultan',
+    short_description: 'Classic Egyptian cafe boss holding mint tea on a wooden speaker base.',
     full_description:
-      'Built for dynamic display posing, Cyber Beast MK-IV combines matte black ABS armor with precision joints and a weighted display base.',
-    dimensions: '24 cm (L) x 13 cm (H) x 8 cm (W)',
-    materials: 'High-impact ABS polymer and POM joints',
-    care_info: 'Dust gently with a dry microfiber cloth. Keep away from direct heat.',
+      'El-Meallem Sultan in his embroidered burgundy vest with his curly mustache and hot mint tea glass, cast in hand-painted resin atop a warm wooden speaker base ready for comedy lines or your custom voice.',
+    dimensions: '18 × 10 cm',
+    materials: 'Hand-painted resin & natural wood base',
+    care_info: 'Wipe gently with a soft dry cloth.',
     specifications: [
-      { label: 'Scale', value: '1/10 Collector Scale' },
-      { label: 'Articulation', value: '28 Joint Points' },
-      { label: 'Edition', value: 'First Batch Preview' },
-      { label: 'Finish', value: 'Matte Obsidian & Lime' },
+      { label: 'Height', value: '18 cm incl. base' },
+      { label: 'Base', value: 'Oak wood w/ speaker & button' },
     ],
-    tags: ['Cyber Beast', 'Articulated', 'Obsidian', 'Limited'],
+    tags: ['El-Meallem Sultan', 'Comedy', 'Mint Tea', 'Gift', 'Trending'],
     variantMap: {
-      '-STD': { name: 'Edition', option_value: 'Standard Obsidian' },
-      '-PLX': { name: 'Edition', option_value: 'Display Plinth Bundle' },
+      '-STD': { name: 'Audio', option_value: 'Preloaded comedy lines' },
+      '-VOC': { name: 'Audio', option_value: 'Custom voice recording' },
     },
   },
-  'mecha-guardian-aegis-7': {
-    name: 'Mecha Guardian Aegis-7',
-    short_description: 'Heavy armored 1/12 mecha unit with detachable shield and rifle.',
+  'tante-ensherah': {
+    name: 'Tante Ensherah',
+    short_description: 'Iconic Egyptian coffee cup & sunglasses reaction on wooden audio base.',
     full_description:
-      'Mecha Guardian Aegis-7 pairs pearl-white armor plating with gunmetal joints and modular weapon mounts for flexible shelf posing.',
-    dimensions: '19.5 cm (H) x 11 cm (W)',
-    materials: 'Molded ABS plastic and alloy hip pins',
-    care_info: 'Warm stiff joints gently in cold weather before posing.',
+      'Tante Ensherah in her embroidered teal kaftan with lowered shades and Arabic coffee cup on a built-in wooden speaker base.',
+    dimensions: '19 × 10 cm',
+    materials: 'Hand-painted resin & natural wood base',
+    care_info: 'Dust gently with a soft brush or dry cloth.',
     specifications: [
-      { label: 'Scale', value: '1/12 Tactical Frame' },
-      { label: 'Articulation', value: '34 Joint Points' },
-      { label: 'Accessories', value: 'Shield, Rifle, 4 Hand Sets' },
-      { label: 'Weight', value: '420g' },
+      { label: 'Height', value: '19 cm incl. base' },
+      { label: 'Base', value: 'Natural wood w/ built-in speaker' },
     ],
-    tags: ['Mecha', 'Armored', 'Tactical', '1/12 Scale'],
+    tags: ['Tante Ensherah', 'Comedy', 'Egyptian Home', 'Coffee', 'Viral'],
     variantMap: {
-      '-PW': { name: 'Finish', option_value: 'Pearl White / Gunmetal' },
+      '-STD': { name: 'Audio', option_value: 'Preloaded comedy lines' },
+      '-VOC': { name: 'Audio', option_value: 'Custom voice recording' },
     },
   },
-  'pixel-monster-voxel-x': {
-    name: 'Pixel Monster Voxel-X',
-    short_description: 'Dual-tone lime and charcoal geometric designer vinyl art figure.',
+  'el-osta-reda': {
+    name: 'El-Osta Reda',
+    short_description: 'Cap, aviator shades, prayer beads & the classic Cairo hand gesture.',
     full_description:
-      'Inspired by voxel block geometry, Pixel Monster Voxel-X contrasts electric lime against matte charcoal on a solid display base.',
-    dimensions: '16 cm (H) x 14 cm (W) x 10 cm (D)',
-    materials: 'Heavy-wall vinyl with matte finish',
-    care_info: 'Wipe with a dry lint-free cloth only.',
+      'El-Osta Reda in aviator shades, trucker cap, and amber beads strikes Cairo’s most iconic storytelling pose atop a rechargeable wooden audio base.',
+    dimensions: '19 × 10 cm',
+    materials: 'Durable resin & wooden audio base',
+    care_info: 'Keep away from water and direct heat.',
     specifications: [
-      { label: 'Series', value: '13PlayX Studio Art Toy' },
-      { label: 'Articulation', value: 'Swivel Shoulders & Neck' },
-      { label: 'Base', value: 'Weighted Stone Pedestal' },
-      { label: 'Colorway', value: 'Volt Lime / Charcoal' },
+      { label: 'Height', value: '19 cm incl. base' },
+      { label: 'Base', value: 'USB-C rechargeable wood speaker' },
     ],
-    tags: ['Designer Toy', 'Voxel', 'Lime', 'Art Figure'],
+    tags: ['El-Osta Reda', 'Trending', 'Comedy', 'Cairo'],
     variantMap: {
-      '-VC': { name: 'Colorway', option_value: 'Volt / Charcoal Split' },
+      '-STD': { name: 'Audio', option_value: 'Preloaded comedy lines' },
+      '-VOC': { name: 'Audio', option_value: 'Custom voice recording' },
+    },
+  },
+  'kimo-trend': {
+    name: 'Kimo Trend',
+    short_description: 'Viral creator in black & lime hoodie with mini ring-light phone.',
+    full_description:
+      'Kimo Trend rocks 13PlayX electric lime streetwear, neck headphones, and a tiny phone ring light. Made for gaming setups and desks with ready viral audio or your own voice clip.',
+    dimensions: '19.5 × 10 cm',
+    materials: 'Matte-finished resin & natural wood base',
+    care_info: 'Wipe with a dry lint-free cloth.',
+    specifications: [
+      { label: 'Height', value: '19.5 cm incl. base' },
+      { label: 'Base', value: 'Natural wood w/ built-in speaker' },
+    ],
+    tags: ['Kimo Trend', 'TikTok', 'Creator', 'Gaming', 'Comedy'],
+    variantMap: {
+      '-STD': { name: 'Audio', option_value: 'Preloaded trend sounds' },
+      '-VOC': { name: 'Audio', option_value: 'Custom voice recording' },
+    },
+  },
+  'sett-el-kol': {
+    name: 'El-Hagga Soad',
+    short_description: 'Classic Egyptian mom pose with the iconic red slipper & apron.',
+    full_description:
+      'El-Hagga Soad — the ultimate laugh-out-loud Egyptian gift! Detailed floral house dress, reading glasses, and raised red slipper mounted on a wooden speaker base for her famous catchphrases or your message.',
+    dimensions: '19 × 10 cm',
+    materials: 'Hand-painted resin & natural wood base',
+    care_info: 'Wipe gently with a soft dry cloth.',
+    specifications: [
+      { label: 'Height', value: '19 cm incl. base' },
+      { label: 'Base', value: 'Oak wood w/ brass-ring button' },
+    ],
+    tags: ['El-Hagga Soad', 'Egyptian Mom', 'Slipper', 'Egyptian Home'],
+    variantMap: {
+      '-STD': { name: 'Audio', option_value: 'Egyptian home comedy lines' },
+      '-VOC': { name: 'Audio', option_value: 'Custom voice recording' },
+    },
+  },
+  'el-nigm-el-shaabi': {
+    name: 'Hamada Abou El-Dahab',
+    short_description: 'Shaabi wedding star in sequined gold blazer with golden mic.',
+    full_description:
+      'Hamada Abou El-Dahab brings over-the-top Egyptian wedding energy in a glittering gold blazer, pharaonic chain, and golden microphone on a crisp wooden audio base.',
+    dimensions: '20 × 10.5 cm',
+    materials: 'Metallic-accented resin & natural wood base',
+    care_info: 'Brush gently dry to protect metallic finish.',
+    specifications: [
+      { label: 'Height', value: '20 cm incl. base' },
+      { label: 'Base', value: 'Natural wood w/ built-in speaker' },
+    ],
+    tags: ['Hamada Abou El-Dahab', 'Shaabi', 'Wedding', 'Comedy', 'Mic'],
+    variantMap: {
+      '-STD': { name: 'Audio', option_value: 'Festive comedy clips' },
+      '-VOC': { name: 'Audio', option_value: 'Custom voice recording' },
+    },
+  },
+  'tarab-star-edition': {
+    name: 'Negmet El-Tarab',
+    short_description: 'Signature 13PlayX pearl kaftan edition on an oak audio base.',
+    full_description:
+      'Our flagship 13PlayX studio edition featuring intricate champagne beadwork, golden jewelry, and a warm honey-oak audio cylinder base ready for custom voice messages.',
+    dimensions: '22 × 11 cm',
+    materials: 'Satin-finish resin & honey-oak wood base',
+    care_info: 'Wipe gently with a soft dry cloth.',
+    specifications: [
+      { label: 'Height', value: '22 cm incl. base' },
+      { label: 'Base', value: 'Honey-oak w/ speaker & button' },
+    ],
+    tags: ['Negmet El-Tarab', 'Signature', 'Audio Base', 'Luxury Gift'],
+    variantMap: {
+      '-STD': { name: 'Audio', option_value: 'Preloaded studio audio' },
+      '-VOC': { name: 'Audio', option_value: 'Custom voice recording' },
+    },
+  },
+  'batman-3d-keychain': {
+    name: 'Batman 3D Keychain',
+    short_description: 'Matte black 3D Batman keychain with bat charm & silicone strap.',
+    full_description:
+      'Sculpted 3D matte-black Batman collectible keychain with golden utility belt, durable gunmetal split keyring, and tear-resistant silicone wrist strap — ideal for car keys and backpacks.',
+    dimensions: '6.5 × 4.5 cm',
+    materials: '3D soft PVC & anti-rust coated metal',
+    care_info: 'Wipe gently with a damp cloth.',
+    specifications: [
+      { label: 'Size', value: '6.5 cm (figure)' },
+      { label: 'Material', value: '3D PVC & metal keyring' },
+    ],
+    tags: ['Keychain', 'Batman', 'Superheroes', 'Gift', 'Keys'],
+    variantMap: {
+      '-RING': { name: 'Edition', option_value: 'Metal keyring only' },
+      '-STRAP': { name: 'Edition', option_value: 'With silicone strap & clasp' },
+    },
+  },
+  'spiderman-3d-keychain': {
+    name: 'Spider-Man 3D Keychain',
+    short_description: 'Web-shooting 3D Spider-Man keychain with embossed red strap.',
+    full_description:
+      'Vibrant glossy red-and-blue Spider-Man 3D keychain featuring raised web detailing, black metal carabiner clasp, and matching patterned silicone wrist strap.',
+    dimensions: '6.5 × 5 cm',
+    materials: '3D soft PVC & black metal clasp',
+    care_info: 'Wipe gently with a damp cloth.',
+    specifications: [
+      { label: 'Size', value: '6.5 cm (figure)' },
+      { label: 'Material', value: '3D PVC & metal keyring' },
+    ],
+    tags: ['Keychain', 'Spider-Man', 'Superheroes', 'Gift', 'Keys'],
+    variantMap: {
+      '-RING': { name: 'Edition', option_value: 'Metal keyring only' },
+      '-STRAP': { name: 'Edition', option_value: 'With silicone strap & clasp' },
+    },
+  },
+  'ironman-3d-keychain': {
+    name: 'Iron Man 3D Keychain',
+    short_description: 'Metallic crimson & gold 3D Iron Man keychain with gold clasp.',
+    full_description:
+      'Rich metallic red-and-gold Iron Man 3D keychain with chest arc reactor detailing, satin gold swivel clasp, and crimson silicone wrist strap.',
+    dimensions: '6.5 × 4 cm',
+    materials: 'Metallic-finish PVC & gold-plated metal',
+    care_info: 'Wipe dry with a soft cloth to preserve shine.',
+    specifications: [
+      { label: 'Size', value: '6.5 cm (figure)' },
+      { label: 'Material', value: 'Metallic PVC & gold hardware' },
+    ],
+    tags: ['Keychain', 'Iron Man', 'Marvel', 'Superheroes', 'Keys'],
+    variantMap: {
+      '-RING': { name: 'Edition', option_value: 'Metal keyring only' },
+      '-STRAP': { name: 'Edition', option_value: 'With silicone strap & clasp' },
+    },
+  },
+  'deadpool-3d-keychain': {
+    name: 'Deadpool 3D Keychain',
+    short_description: 'Cheeky winking 3D Deadpool keychain with twin katanas & braided strap.',
+    full_description:
+      'Expressive winking Deadpool 3D keychain in matte red and black with crossed mini katanas, gunmetal clasp, and durable red-and-black braided wrist cord.',
+    dimensions: '6.5 × 4.5 cm',
+    materials: '3D soft PVC & rust-resistant metal',
+    care_info: 'Wipe gently with a dry or lightly damp cloth.',
+    specifications: [
+      { label: 'Size', value: '6.5 cm (figure)' },
+      { label: 'Material', value: 'Matte PVC & braided strap' },
+    ],
+    tags: ['Keychain', 'Deadpool', 'Comedy', 'Superheroes', 'Keys'],
+    variantMap: {
+      '-RING': { name: 'Edition', option_value: 'Metal keyring only' },
+      '-STRAP': { name: 'Edition', option_value: 'With braided strap & clasp' },
+    },
+  },
+  'hulk-3d-keychain': {
+    name: 'Hulk 3D Keychain',
+    short_description: 'Power-flex 3D Hulk keychain with dark metal clasp & green strap.',
+    full_description:
+      'Bold sculpted emerald-green Hulk 3D keychain flexing oversized fists, paired with a sturdy gunmetal clasp and deep-green silicone wrist strap.',
+    dimensions: '6.5 × 5.5 cm',
+    materials: '3D soft PVC & gunmetal clasp',
+    care_info: 'Wipe gently with a damp cloth.',
+    specifications: [
+      { label: 'Size', value: '6.5 cm (figure)' },
+      { label: 'Material', value: '3D PVC & metal keyring' },
+    ],
+    tags: ['Keychain', 'Hulk', 'Superheroes', 'Gift', 'Keys'],
+    variantMap: {
+      '-RING': { name: 'Edition', option_value: 'Metal keyring only' },
+      '-STRAP': { name: 'Edition', option_value: 'With silicone strap & clasp' },
     },
   },
 };
@@ -881,13 +1044,13 @@ const SEEDED_EN_PRODUCTS: Record<
 const SEEDED_EN_CMS: Record<string, { title: string; subtitle: string; body_markdown: string }> = {
   'about-us': {
     title: 'About 13PlayX',
-    subtitle: 'Collectibles and polymer figures crafted for gaming desks and display shelves.',
-    body_markdown: `13PlayX started with a clear focus: crafting tactile gaming collectibles and molded polymer figures with reliable joints and clean surface finishes.\n\nEvery model is tested on our workbench for articulation clearance and balance before small-batch release.\n\nWhether you collect 1/12 armored mecha or designer vinyl sculptures, 13PlayX delivers clean shelf presence built to last.`,
+    subtitle: 'Hand-painted Egyptian comedy audio figurines & 3D collectible keychains.',
+    body_markdown: `13PlayX crafts unique gifts and collectible figurines full of Egyptian humor and studio-grade finishing.\n\nEach character is carefully sculpted, painted, and mounted on a natural wooden speaker base ready for comedy catchphrases or your own personal voice recording, alongside our lineup of durable 3D superhero keychains.\n\nEvery piece is inspected before foam-protected shipping across all Egyptian governorates.`,
   },
   'contact-us': {
     title: 'Contact & Support',
     subtitle: 'Direct customer support via WhatsApp, phone, and email.',
-    body_markdown: `Need dimensions, display advice, or help with an active order?\n\nWhatsApp & Phone: 01554941515\nEmail: support@13playx.com\nSupport Hours: Saturday to Thursday, 10:00 AM to 8:00 PM (Cairo Time)\n\nPlease share your Order Number when messaging us so we can help you right away.`,
+    body_markdown: `Need dimensions, custom voice details, or help with an active order?\n\nWhatsApp & Phone: 01554941515\nEmail: support@13playx.com\nSupport Hours: Saturday to Thursday, 10:00 AM to 8:00 PM (Cairo Time)\n\nPlease share your Order Number when messaging us so we can help you right away.`,
   },
   'privacy-policy': {
     title: 'Privacy Policy',
@@ -897,7 +1060,7 @@ const SEEDED_EN_CMS: Record<string, { title: string; subtitle: string; body_mark
   'terms-conditions': {
     title: 'Terms & Conditions',
     subtitle: 'Clear rules for orders, payment verification, and product listings.',
-    body_markdown: `All prices on 13PlayX are shown in Egyptian Pounds (EGP). Orders placed with InstaPay stay in Payment Pending Verification status until receipt is confirmed.\n\nItems marked as Demo Preview represent sample catalog previews managed by store administration. Stock levels update automatically with every confirmed order.`,
+    body_markdown: `All prices on 13PlayX are shown in Egyptian Pounds (EGP). Custom voice production starts once a 50% deposit or full transfer is confirmed via InstaPay.\n\nStock levels update automatically with every confirmed order.`,
   },
   'shipping-policy': {
     title: 'Shipping Policy',
@@ -907,7 +1070,7 @@ const SEEDED_EN_CMS: Record<string, { title: string; subtitle: string; body_mark
   'return-policy': {
     title: 'Return & Exchange Policy',
     subtitle: 'Straightforward replacement for damaged parcels.',
-    body_markdown: `Please inspect your outer package upon delivery. If a figure arrives damaged or missing an accessory, message us on WhatsApp (01554941515) within 48 hours with clear photos for a replacement or refund.\n\nReturned items must remain unused and inside their original packaging.`,
+    body_markdown: `Please inspect your outer package upon delivery. If a figure arrives damaged or with an audio issue, message us on WhatsApp (01554941515) within 48 hours with clear photos for a fast replacement.\n\nReturned items must remain unused and inside their original packaging.`,
   },
 };
 
@@ -927,68 +1090,76 @@ const SEEDED_AR_SECTIONS: Record<
   }
 > = {
   hero: {
-    title: 'مجسمات مصممة لتدوم وتخطف الأنظار',
-    subtitle: 'تشكيلة منتقاة من مجسمات الميكا المتحركة والوحوش السيبرانية والتصميمات البلاستيكية المصنوعة بعناية داخل استوديو 13PlayX.',
-    kicker: 'إصدارات 13PlayX الخاصة',
-    primaryCtaLabel: 'تسوق الآن',
-    secondaryCtaLabel: 'استكشف المنتجات',
+    title: 'مجسمات مصرية تريند تتكلم بصوتك',
+    subtitle: 'تشكيلة كوميدية فاخرة من أشهر الشخصيات المصرية التريند على قاعدة خشبية بسماعة مدمجة — هدية مختلفة تخطف الأنظار.',
+    kicker: '13PlayX Studio · إصدارات مصرية',
+    primaryCtaLabel: 'تسوق المجسمات',
+    secondaryCtaLabel: 'الأكثر مبيعًا',
   },
   categories: {
     title: 'تسوق حسب القسم',
-    subtitle: 'اختر من بين خطوط إنتاج متنوعة تشمل الميكا، الوحوش السيبرانية، والفينيل الفني.',
+    subtitle: 'اختر من مجسمات الشخصيات المصرية أو ميداليات الأبطال الثلاثية الأبعاد.',
   },
   new_arrivals: {
     title: 'وصل حديثًا',
-    subtitle: 'أحدث الإصدارات والنماذج المضافة إلى المتجر.',
+    subtitle: 'أحدث الشخصيات المصرية الكوميدية في المتجر.',
   },
   promo_banner: {
-    title: 'تصميم دقيق وجودة تليق بمقتنياتك',
+    title: 'أضف صوتك أو إفيهك المفضل على أي مجسم',
     subtitle: 'استخدم كود PLAY10 عند إتمام الطلب للحصول على خصم 10% على أول طلب داخل مصر.',
     ctaLabel: 'تصفح العروض',
-    badgeText: 'إصدار محدود',
+    badgeText: 'تجهيز خاص بالصوت',
+  },
+  keychains_collection: {
+    title: 'ميداليات الأبطال 3D',
+    subtitle: 'باتمان، سبايدر مان، آيرون مان، ديدبول وهالك بخامة متينة وحلقة معدنية.',
   },
   best_sellers: {
     title: 'الأكثر مبيعًا',
-    subtitle: 'المجسمات الأكثر طلبًا بين العملاء وهواة الاقتناء.',
+    subtitle: 'المجسمات والميداليات الأكثر طلبًا وهدايا التريند حاليًا.',
   },
   featured_products: {
     title: 'إصدارات مختارة',
-    subtitle: 'أبرز القطع المميزة من تصميم وتنفيذ فريق 13PlayX.',
+    subtitle: 'أبرز شخصيات استوديو 13PlayX بقاعدة صوتية خشبية.',
   },
   why_13playx: {
     title: 'لماذا تختار 13PlayX',
-    subtitle: 'نراجع كل مجسم بدقة قبل التغليف والشحن لضمان أفضل تجربة استلام.',
+    subtitle: 'نراجع كل مجسم وصوته بدقة قبل التغليف والشحن.',
     items: [
-      { title: 'تصميمات أصلية', description: 'مجسمات بتفاصيل حادة وتناسق واضح تضيف لمسة قوية لمكتبك.' },
-      { title: 'خامات متينة', description: 'بلاستيك ABS عالي الكثافة مع مفاصل قوية تحافظ على ثبات الوضعية.' },
-      { title: 'تغليف آمن للشحن', description: 'علب محمية بفوم داخلي تصل بأمان إلى جميع محافظات مصر.' },
-      { title: 'دعم وطلب مباشر', description: 'تواصل فوري عبر واتساب ودفع سهل عبر إنستاباي مع مراجعة سريعة.' },
+      { title: 'شخصيات مصرية تريند', description: 'تفاصيل كاريكاتير كوميدية وتلوين يدوي دقيق يخطف الضحكة.' },
+      { title: 'قاعدة خشبية بالصوت', description: 'سماعة مدمجة نقية بإفيهات جاهزة أو بتسجيلك الصوتي الخاص.' },
+      { title: 'تغليف هدايا آمن', description: 'علب محمية بفوم داخلي تصل بأمان لكل محافظات مصر.' },
+      { title: 'طلب مباشر وسهل', description: 'ديبوزيت 50% عبر إنستاباي أو تأكيد سريع عبر واتساب.' },
     ],
   },
   newsletter: {
-    title: 'اشترك في تنبيهات الإصدارات',
-    subtitle: 'كن أول من يعرف عند توفر دفعات جديدة وإصدارات محدودة في المتجر.',
+    title: 'اشترك في تنبيهات الإصدارات الجديدة',
+    subtitle: 'اعرف أول ما تنزل شخصيات وميداليات جديدة في المتجر.',
     placeholder: 'اكتب بريدك الإلكتروني',
     buttonLabel: 'اشترك',
   },
 };
 
 const SEEDED_AR_CATEGORIES: Record<string, { name: string; description: string }> = {
-  'mecha-armor': {
-    name: 'ميكا ودروع',
-    description: 'مجسمات ميكا بمقياس 1/12 ومفاصل متعددة للحركة مع أسلحة وإكسسوارات قابلة للتبديل.',
+  'comedy-icons': {
+    name: 'نجوم الكوميديا',
+    description: 'مجسمات كاريكاتير كوميدية لأشهر شخصيات الشارع والقهوة المصرية.',
   },
-  'cyber-beasts': {
-    name: 'وحوش سيبرانية',
-    description: 'مجسمات كائنات روبوتية متحركة مصنوعة من خامات ABS المتينة ومفاصل ثابتة.',
+  'egyptian-home': {
+    name: 'البيت المصري',
+    description: 'أظرف شخصيات البيت المصري والجيران بلمسة ضحك وقاعدة صوتية.',
   },
-  'designer-vinyl': {
-    name: 'فينيل فني',
-    description: 'تصميمات فوكسل ومجسمات فنية محدودة بتشطيب مطفي أنيق يناسب مكاتب الألعاب.',
+  'viral-trends': {
+    name: 'تريندات السوشيال',
+    description: 'مجسمات مستوحاة من أشهر تريندات ومقالب السوشيال ميديا.',
   },
-  'scale-vehicles': {
-    name: 'سيارات ونماذج',
-    description: 'نماذج سيارات رياضية ومجسمات عرض مصبوبة بتفاصيل دقيقة لهواة التجميع.',
+  'shaabi-tarab': {
+    name: 'الطرب والفرح الشعبي',
+    description: 'نجوم الطرب والأفراح الشعبية بقاعدة سماعة خشبية مدمجة.',
+  },
+  keychains: {
+    name: 'ميداليات',
+    description: 'ميداليات 3D فاخرة لأشهر الأبطال الخارقين بحلقة معدنية وستراب سيليكون.',
   },
 };
 
@@ -1006,62 +1177,220 @@ const SEEDED_AR_PRODUCTS: Record<
     variantMap?: Record<string, { name: string; option_value: string }>;
   }
 > = {
-  'cyber-beast-mk-iv': {
-    name: 'وحش سيبراني Cyber Beast MK-IV',
-    short_description: 'مجسم فهد سيبراني باللون الأسود المطفي مع تفاصيل ليموني و28 نقطة حركة.',
+  'el-meallem-sultan': {
+    name: 'المعلم سلطان',
+    short_description: 'مجسم القهوة البلدي بكوباية الشاي بالنعناع على قاعدة خشبية بسماعة.',
     full_description:
-      'تم تصميم Cyber Beast MK-IV ليعطيك حرية كاملة في تغيير وضعيات العرض على مكتبك أو رف المقتنيات. يجمع بين ألواح ABS باللون الأسود المطفي ومفاصل قوية تحافظ على ثبات الوضعية، مع ذيل مرن وقاعدة عرض سداسية متزنة.',
-    dimensions: 'الطول 24 سم × الارتفاع 13 سم × العرض 8 سم',
-    materials: 'بلاستيك ABS عالي التحمل ومفاصل POM ثابتة',
-    care_info: 'يُنظف بفرشاة ناعمة أو قطعة قماش جافة، ويُحفظ بعيدًا عن أشعة الشمس المباشرة.',
+      'المعلم سلطان بالصديري النبيتي المطرز وشنبه العريض وكوباية الشاي بالنعناع. مصبوب من ريزن عالي الجودة ومدهون يدويًا فوق قاعدة خشبية صوتية بإفيهات جاهزة أو بتسجيلك الصوتي الخاص.',
+    dimensions: '18 × 10 سم',
+    materials: 'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
+    care_info: 'يُمسح بقطعة قماش جافة ناعمة.',
     specifications: [
-      { label: 'المقياس', value: '1/10 للمقتنيات' },
-      { label: 'نقاط الحركة', value: '28 مفصل متحرك' },
-      { label: 'الإصدار', value: 'الدفعة التجريبية الأولى' },
-      { label: 'التشطيب', value: 'أسود مطفي مع ليموني' },
+      { label: 'الارتفاع', value: '18 سم مع القاعدة' },
+      { label: 'القاعدة', value: 'خشب زان بسماعة وزرار تشغيل' },
     ],
-    tags: ['وحش سيبراني', 'متحرك', 'أسود مطفي', 'إصدار محدود'],
+    tags: ['المعلم سلطان', 'كوميدي', 'شاي بالنعناع', 'هدية', 'تريند'],
     variantMap: {
-      '-STD': { name: 'الإصدار', option_value: 'النسخة الأساسية (أسود مطفي)' },
-      '-PLX': { name: 'الإصدار', option_value: 'نسخة مع قاعدة عرض إضافية' },
+      '-STD': { name: 'الصوت', option_value: 'إفيهات كوميدية جاهزة' },
+      '-VOC': { name: 'الصوت', option_value: 'إضافة صوتك الخاص' },
     },
   },
-  'mecha-guardian-aegis-7': {
-    name: 'الحارس الآلي Mecha Guardian Aegis-7',
-    short_description: 'مجسم ميكا مدرع بمقياس 1/12 مزود بدرع حماية وبندقية قابلة للفك والتركيب.',
+  'tante-ensherah': {
+    name: 'طنط إنشراح',
+    short_description: 'أشهر رد فعل مصري بالنظارة وفنجان القهوة على قاعدة صوتية خشبية.',
     full_description:
-      'يجمع Mecha Guardian Aegis-7 بين الدروع البيضاء اللامعة والهيكل المعدني الداكن مع 34 نقطة حركة كاملة. يأتي مع درع وبندقية و4 أطقم يد قابلة للتبديل لتنفيذ مختلف وضعيات الأكشن بسهولة.',
-    dimensions: 'الارتفاع 19.5 سم × العرض 11 سم',
-    materials: 'بلاستيك ABS محقون مع محاور معدنية في المفاصل الرئيسية',
-    care_info: 'في الأجواء الباردة يُفضل تحريك المفاصل برفق قبل تغيير الوضعية.',
+      'طنط إنشراح بالقفطان الفيروزي المطرز والنظارة وفنجان القهوة وضحكة الدهشة الشهيرة. هدية مضمونة الضحك للمكتب أو البيت مع إمكانية تسجيل صوتك على القاعدة الخشبية.',
+    dimensions: '19 × 10 سم',
+    materials: 'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
+    care_info: 'يُنظف بفرشاة ناعمة أو قماش جاف.',
     specifications: [
-      { label: 'المقياس', value: '1/12 هيكل تكتيكي' },
-      { label: 'نقاط الحركة', value: '34 نقطة حركة' },
-      { label: 'الملحقات', value: 'درع وبندقية و4 أطقم يد' },
-      { label: 'الوزن', value: '420 جم' },
+      { label: 'الارتفاع', value: '19 سم مع القاعدة' },
+      { label: 'القاعدة', value: 'خشب طبيعي بسماعة مدمجة' },
     ],
-    tags: ['ميكا', 'مدرع', 'تكتيكي', '1/12'],
+    tags: ['طنط إنشراح', 'كوميدي', 'البيت المصري', 'قهوة', 'تريند'],
     variantMap: {
-      '-PW': { name: 'اللون', option_value: 'أبيض لؤلؤي / رمادي داكن' },
+      '-STD': { name: 'الصوت', option_value: 'إفيهات كوميدية جاهزة' },
+      '-VOC': { name: 'الصوت', option_value: 'إضافة صوتك الخاص' },
     },
   },
-  'pixel-monster-voxel-x': {
-    name: 'مجسم الفوكسل Pixel Monster Voxel-X',
-    short_description: 'مجسم فني هندسي بلونين ليموني وفحمي مع قاعدة عرض متزنة.',
+  'el-osta-reda': {
+    name: 'الأسطى رضا',
+    short_description: 'بالكاب ونظارة الأفياتور والسبحة وحركة الإيد المصرية الشهيرة.',
     full_description:
-      'تصميم مستوحى من أشكال الفوكسل الكلاسيكية بلمسة عصرية حادة، يجمع بين اللون الليموني المميز لهوية 13PlayX والرمادي الداكن المطفي، مع قاعدة ثقيلة تحافظ على ثبات المجسم على المكتب.',
-    dimensions: 'الارتفاع 16 سم × العرض 14 سم × العمق 10 سم',
-    materials: 'فينيل سميك عالي الجودة بطبقة حماية مطفية',
-    care_info: 'يُمسح بقطعة قماش جافة خالية من الوبر فقط دون استخدام الكحول.',
+      'الأسطى رضا بالكاب ونظارة الأفياتور والسبحة وحركة «اصبر بس أفهمك» اللي كل مصر عارفاها. هدية تحفة لأصحابك وللمكتب بجودة تلوين استوديو وقاعدة صوتية قابلة للشحن.',
+    dimensions: '19 × 10 سم',
+    materials: 'ريزن متين وقاعدة خشبية بسماعة',
+    care_info: 'يُحفظ بعيدًا عن الماء والحرارة المباشرة.',
     specifications: [
-      { label: 'السلسلة', value: 'مجسمات 13PlayX الفنية' },
-      { label: 'الحركة', value: 'أكتاف ورقبة دوارة' },
-      { label: 'القاعدة', value: 'قاعدة حجرية متزنة' },
-      { label: 'الألوان', value: 'ليموني وفحمي مطفي' },
+      { label: 'الارتفاع', value: '19 سم مع القاعدة' },
+      { label: 'القاعدة', value: 'سماعة خشبية شحن USB-C' },
     ],
-    tags: ['مجسم فني', 'فوكسل', 'ليموني', 'ديكور مكتب'],
+    tags: ['الأسطى رضا', 'تريند', 'كوميدي', 'شارع مصري'],
     variantMap: {
-      '-VC': { name: 'الألوان', option_value: 'ليموني / فحمي' },
+      '-STD': { name: 'الصوت', option_value: 'إفيهات كوميدية جاهزة' },
+      '-VOC': { name: 'الصوت', option_value: 'إضافة صوتك الخاص' },
+    },
+  },
+  'kimo-trend': {
+    name: 'كيمو تريند',
+    short_description: 'صانع المحتوى بالهودي الأسود والليموني والموبايل مع رينج لايت.',
+    full_description:
+      'كيمو تريند بهودي 13PlayX الأسود والليموني، السماعة حول الرقبة والموبايل بالرينج لايت. مثالي لمكاتب الجيمينج والستريمرز مع إمكانية إضافة صوتك أو تريندك المفضل.',
+    dimensions: '19.5 × 10 سم',
+    materials: 'ريزن تشطيب مطفي وقاعدة خشب طبيعي',
+    care_info: 'يُمسح بقطعة قماش جافة خالية من الوبر.',
+    specifications: [
+      { label: 'الارتفاع', value: '19.5 سم مع القاعدة' },
+      { label: 'القاعدة', value: 'خشب طبيعي بسماعة مدمجة' },
+    ],
+    tags: ['كيمو تريند', 'تيك توك', 'سوشيال ميديا', 'جيمينج', 'كوميدي'],
+    variantMap: {
+      '-STD': { name: 'الصوت', option_value: 'إفيهات تريند جاهزة' },
+      '-VOC': { name: 'الصوت', option_value: 'إضافة صوتك الخاص' },
+    },
+  },
+  'sett-el-kol': {
+    name: 'الحاجة سعاد',
+    short_description: 'ست الكل في أشهر لقطة بالشبشب الأحمر والمريلة على قاعدة صوتية.',
+    full_description:
+      'الحاجة سعاد — أحلى هدية كوميدية لعيد الأم أو لإخواتك وصحابك! تفاصيل المريلة المطرزة والنظارة والشبشب الأحمر الشهير فوق قاعدة خشبية صوتية تسجّل عليها رسالتك أو أشهر جُملها.',
+    dimensions: '19 × 10 سم',
+    materials: 'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
+    care_info: 'يُمسح بقطعة قماش جافة ناعمة.',
+    specifications: [
+      { label: 'الارتفاع', value: '19 سم مع القاعدة' },
+      { label: 'القاعدة', value: 'خشب زان بزرار نحاسي وسماعة' },
+    ],
+    tags: ['الحاجة سعاد', 'ست الكل', 'ماما', 'الشبشب', 'البيت المصري'],
+    variantMap: {
+      '-STD': { name: 'الصوت', option_value: 'إفيهات البيت المصري' },
+      '-VOC': { name: 'الصوت', option_value: 'إضافة صوتك الخاص' },
+    },
+  },
+  'el-nigm-el-shaabi': {
+    name: 'حمادة أبو الدهب',
+    short_description: 'نجم الفرح الشعبي بالبدلة الذهبي اللامعة والمايك على قاعدة صوتية.',
+    full_description:
+      'حمادة أبو الدهب نجم الأفراح الشعبية بجاكيت الترتر الذهبي والمايك والسلسلة الفرعونية ووقفة المسرح. مزوّد بقاعدة خشبية بسماعة عالية النقاء لأشهر الإفيهات أو صوتك الخاص.',
+    dimensions: '20 × 10.5 سم',
+    materials: 'ريزن بلمسة ذهبية معدنية وقاعدة خشب طبيعي',
+    care_info: 'يُنظف بفرشاة جافة للحفاظ على لمعة الذهبي.',
+    specifications: [
+      { label: 'الارتفاع', value: '20 سم مع القاعدة' },
+      { label: 'القاعدة', value: 'خشب طبيعي بسماعة مدمجة' },
+    ],
+    tags: ['حمادة أبو الدهب', 'فرح شعبي', 'تريند', 'كوميدي', 'مايك'],
+    variantMap: {
+      '-STD': { name: 'الصوت', option_value: 'إفيهات وأجواء فرح' },
+      '-VOC': { name: 'الصوت', option_value: 'إضافة صوتك الخاص' },
+    },
+  },
+  'tarab-star-edition': {
+    name: 'نجمة الطرب',
+    short_description: 'إصدار الاستوديو الخاص بالقفطان الأبيض المطرز وقاعدة صوتية خشبية.',
+    full_description:
+      'الإصدار الرئيسي من استوديو 13PlayX بتفاصيل القفطان الأبيض والتطريز الذهبي والإكسسوارات والابتسامة اللامعة، يقف على قاعدة خشبية بسماعة مدمجة تتيح إضافة رسالتك الصوتية الخاصة.',
+    dimensions: '22 × 11 سم',
+    materials: 'ريزن ساتان فاخر وقاعدة خشب طبيعي',
+    care_info: 'يُمسح بقطعة قماش جافة ناعمة.',
+    specifications: [
+      { label: 'الارتفاع', value: '22 سم مع القاعدة' },
+      { label: 'القاعدة', value: 'خشب بلوط بسماعة وزرار تشغيل' },
+    ],
+    tags: ['نجمة الطرب', 'إصدار خاص', 'قاعدة صوتية', 'هدية فاخرة'],
+    variantMap: {
+      '-STD': { name: 'الصوت', option_value: 'إصدار الصوت الجاهز' },
+      '-VOC': { name: 'الصوت', option_value: 'إضافة صوتك الخاص' },
+    },
+  },
+  'batman-3d-keychain': {
+    name: 'ميدالية باتمان 3D',
+    short_description: 'ميدالية باتمان مجسمة أسود مطفي مع ستراب سيليكون وشعار الخفاش.',
+    full_description:
+      'ميدالية باتمان ثلاثية الأبعاد بتفاصيل البدلة السوداء المطفية والحزام الذهبي وحلقة معدن متينة مع ستراب سيليكون مقاوم للقطع — مثالية لمفاتيح السيارة والشنط.',
+    dimensions: '6.5 × 4.5 سم',
+    materials: 'PVC ثلاثي الأبعاد + معدن مطلي غير قابل للصدأ',
+    care_info: 'تُمسح بقطعة قماش مبللة بلطف.',
+    specifications: [
+      { label: 'المقاس', value: '6.5 سم (المجسم)' },
+      { label: 'الخامة', value: 'سيليكون PVC وحلقة معدن' },
+    ],
+    tags: ['ميدالية', 'باتمان', 'أبطال خارقين', 'هدية', 'مفاتيح'],
+    variantMap: {
+      '-RING': { name: 'الإصدار', option_value: 'حلقة معدنية فقط' },
+      '-STRAP': { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش' },
+    },
+  },
+  'spiderman-3d-keychain': {
+    name: 'ميدالية سبايدر مان 3D',
+    short_description: 'ميدالية سبايدر مان بوضعية إطلاق الشبكة وستراب أحمر منقوش.',
+    full_description:
+      'ميدالية سبايدر مان مجسمة بألوان أحمر وأزرق لامعة وتفاصيل شبكة بارزة مع جنش معدني أسود وستراب سيليكون أحمر أنيق للمفاتيح وحقائب الظهر.',
+    dimensions: '6.5 × 5 سم',
+    materials: 'PVC ثلاثي الأبعاد + جنش معدن أسود',
+    care_info: 'تُمسح بقطعة قماش مبللة بلطف.',
+    specifications: [
+      { label: 'المقاس', value: '6.5 سم (المجسم)' },
+      { label: 'الخامة', value: 'سيليكون PVC وحلقة معدن' },
+    ],
+    tags: ['ميدالية', 'سبايدر مان', 'أبطال خارقين', 'هدية', 'مفاتيح'],
+    variantMap: {
+      '-RING': { name: 'الإصدار', option_value: 'حلقة معدنية فقط' },
+      '-STRAP': { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش' },
+    },
+  },
+  'ironman-3d-keychain': {
+    name: 'ميدالية آيرون مان 3D',
+    short_description: 'ميدالية آيرون مان بلمعة معدنية أحمر وذهبي مع حلقة وجنش ذهبي.',
+    full_description:
+      'ميدالية آيرون مان ثلاثية الأبعاد بتشطيب ميتاليك أحمر وذهبي فاخر وتفاصيل مفاعل الصدر، مزوّدة بحلقة وجنش بلون ذهبي مطفي وستراب سيليكون نبيتي.',
+    dimensions: '6.5 × 4 سم',
+    materials: 'PVC بلمسة معدنية + معدن مطلي ذهبي',
+    care_info: 'تُمسح بقطعة قماش جافة للحفاظ على اللمعة.',
+    specifications: [
+      { label: 'المقاس', value: '6.5 سم (المجسم)' },
+      { label: 'الخامة', value: 'ريزن PVC ميتاليك + معدن ذهبي' },
+    ],
+    tags: ['ميدالية', 'آيرون مان', 'مارفل', 'أبطال خارقين', 'مفاتيح'],
+    variantMap: {
+      '-RING': { name: 'الإصدار', option_value: 'حلقة معدنية فقط' },
+      '-STRAP': { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش' },
+    },
+  },
+  'deadpool-3d-keychain': {
+    name: 'ميدالية ديدبول 3D',
+    short_description: 'ميدالية ديدبول الكوميدية بالسيفين وحبل مضفّر أحمر وأسود.',
+    full_description:
+      'ميدالية ديدبول المجسمة بالغمزة الكوميدية والسيوف المتقاطعة على الظهر مع جنش معدن داكن وستراب مضفّر متين بلونين أحمر وأسود.',
+    dimensions: '6.5 × 4.5 سم',
+    materials: 'PVC ثلاثي الأبعاد + معدن مضاد للصدأ',
+    care_info: 'تُمسح بقطعة قماش جافة أو مبللة خفيفًا.',
+    specifications: [
+      { label: 'المقاس', value: '6.5 سم (المجسم)' },
+      { label: 'الخامة', value: 'PVC مطفي + ستراب مضفّر' },
+    ],
+    tags: ['ميدالية', 'ديدبول', 'كوميدي', 'أبطال خارقين', 'مفاتيح'],
+    variantMap: {
+      '-RING': { name: 'الإصدار', option_value: 'حلقة معدنية فقط' },
+      '-STRAP': { name: 'الإصدار', option_value: 'مع ستراب مضفّر وجنش' },
+    },
+  },
+  'hulk-3d-keychain': {
+    name: 'ميدالية هالك 3D',
+    short_description: 'ميدالية هالك المجسمة بوقفة القوة مع جنش معدن وستراب أخضر.',
+    full_description:
+      'ميدالية هالك ثلاثية الأبعاد بتفاصيل العضلات والألوان الزاهية مع حلقة وجنش معدن متين وستراب سيليكون أخضر غامق — هدية شبابية مميزة ومناسبة لمفاتيح العربية والشنط.',
+    dimensions: '6.5 × 5.5 سم',
+    materials: 'PVC ثلاثي الأبعاد + جنش معدن داكن',
+    care_info: 'تُمسح بقطعة قماش مبللة بلطف.',
+    specifications: [
+      { label: 'المقاس', value: '6.5 سم (المجسم)' },
+      { label: 'الخامة', value: 'سيليكون PVC وحلقة معدن' },
+    ],
+    tags: ['ميدالية', 'هالك', 'أبطال خارقين', 'هدية', 'مفاتيح'],
+    variantMap: {
+      '-RING': { name: 'الإصدار', option_value: 'حلقة معدنية فقط' },
+      '-STRAP': { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش' },
     },
   },
 };
@@ -1069,13 +1398,13 @@ const SEEDED_AR_PRODUCTS: Record<
 const SEEDED_AR_CMS: Record<string, { title: string; subtitle: string; body_markdown: string }> = {
   'about-us': {
     title: 'عن 13PlayX',
-    subtitle: 'مجسمات وتصميمات بلاستيكية مصنوعة بعناية لهواة الألعاب والعرض المكتبي.',
-    body_markdown: `بدأت فكرة 13PlayX بهدف واضح وهو تقديم مجسمات ألعاب وقطع بلاستيكية متقنة تجمع بين قوة الخامة ونظافة التفاصيل وثبات المفاصل.\n\nكل نموذج يمر بمرحلة اختبار ومراجعة دقيقة لحركة المفاصل وتوازن القطع قبل تجهيزه للطلب.\n\nسواء كنت تبحث عن مجسمات ميكا بمقياس 1/12 أو مجسمات فوكسل لمكتب الألعاب، ستجد في 13PlayX قطعًا تمنح مساحتك طابعًا خاصًا.`,
+    subtitle: 'مجسمات شخصيات مصرية كوميدية بالصوت وميداليات 3D فاخرة.',
+    body_markdown: `بدأت فكرة 13PlayX لتقديم هدايا ومجسمات مختلفة بروح مصرية خفيفة الدم وجودة استوديو عالية.\n\nكل مجسم يُصب ويُلوّن بعناية ويقف على قاعدة خشبية طبيعية مزوّدة بسماعة مدمجة يمكنك تشغيل إفيهات كوميدية عليها أو إضافة تسجيلك الصوتي الخاص، كما نوفر تشكيلة مميزة من الميداليات ثلاثية الأبعاد لأشهر الأبطال.\n\nنراجع كل قطعة قبل التغليف والشحن لضمان وصولها كهدية مثالية لجميع محافظات مصر.`,
   },
   'contact-us': {
     title: 'تواصل معنا',
     subtitle: 'دعم مباشر عبر واتساب والهاتف والبريد الإلكتروني.',
-    body_markdown: `هل لديك استفسار عن المقاسات أو حالة طلبك أو التوافر؟\n\nواتساب وهاتف: 01554941515\nالبريد الإلكتروني: support@13playx.com\nساعات العمل: من السبت إلى الخميس، من 10 صباحًا حتى 8 مساءً بتوقيت القاهرة.\n\nيرجى تجهيز رقم الطلب عند التواصل معنا حتى نتمكن من مساعدتك بأسرع وقت.`,
+    body_markdown: `هل لديك استفسار عن المقاسات أو إضافة صوتك الخاص أو حالة طلبك؟\n\nواتساب وهاتف: 01554941515\nالبريد الإلكتروني: support@13playx.com\nساعات العمل: من السبت إلى الخميس، من 10 صباحًا حتى 8 مساءً بتوقيت القاهرة.\n\nيرجى تجهيز رقم الطلب عند التواصل معنا حتى نتمكن من مساعدتك بأسرع وقت.`,
   },
   'privacy-policy': {
     title: 'سياسة الخصوصية',
@@ -1085,7 +1414,7 @@ const SEEDED_AR_CMS: Record<string, { title: string; subtitle: string; body_mark
   'terms-conditions': {
     title: 'الشروط والأحكام',
     subtitle: 'القواعد المنظمة للطلبات وتأكيد الدفع والأسعار.',
-    body_markdown: `جميع الأسعار في متجر 13PlayX معروضة بالجنيه المصري. الطلبات المسجلة عبر إنستاباي تبقى في حالة انتظار تأكيد الدفع حتى تتم مطابقة التحويل من قبل الفريق.\n\nالمنتجات التي تحمل شارة نموذج تجريبي هي عينات أولية قابلة للتعديل من لوحة التحكم، ويتم تحديث المخزون تلقائيًا مع كل طلب مؤكد.`,
+    body_markdown: `جميع الأسعار في متجر 13PlayX معروضة بالجنيه المصري. يبدأ تجهيز المجسمات المخصصة بالصوت بعد تأكيد ديبوزيت 50% أو كامل المبلغ عبر إنستاباي.\n\nيتم تحديث المخزون تلقائيًا مع كل طلب مؤكد.`,
   },
   'shipping-policy': {
     title: 'سياسة الشحن والتوصيل',
@@ -1095,7 +1424,7 @@ const SEEDED_AR_CMS: Record<string, { title: string; subtitle: string; body_mark
   'return-policy': {
     title: 'سياسة الاستبدال والاسترجاع',
     subtitle: 'فحص سهل واستبدال سريع في حال وجود أي تلف أثناء الشحن.',
-    body_markdown: `يرجى فحص الطرد عند الاستلام. في حال وصول أي مجسم بتلف ناتج عن الشحن أو نقص في الملحقات، تواصل معنا عبر واتساب (01554941515) خلال 48 ساعة مع صور واضحة ليتم استبدال القطعة أو رد المبلغ فورًا.\n\nيشترط للاسترجاع أن يكون المنتج غير مستخدم وفي عبوته الأصلية.`,
+    body_markdown: `يرجى فحص الطرد عند الاستلام. في حال وصول أي مجسم بتلف ناتج عن الشحن أو مشكلة في الصوت، تواصل معنا عبر واتساب (01554941515) خلال 48 ساعة مع صور واضحة ليتم استبدال القطعة فورًا.\n\nيشترط للاسترجاع أن يكون المنتج غير مستخدم وفي عبوته الأصلية.`,
   },
 };
 

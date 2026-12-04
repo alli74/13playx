@@ -35,18 +35,18 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="group flex flex-col bg-white border border-zinc-200/90 rounded-2xl overflow-hidden transition-studio hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-[0_14px_28px_-14px_rgba(9,9,11,0.16)]">
-      {/* Product Stage (4:3 uniform aspect) */}
-      <div className="relative aspect-[4/3] bg-zinc-100 overflow-hidden">
+      {/* Product Stage (1:1 studio framing so full figurine & wooden base stay uncropped) */}
+      <div className="relative aspect-square bg-[#edf0f4] overflow-hidden">
         <a
           href={productHref}
           onClick={handleProductNav}
-          className="w-full h-full block text-start focus-visible:outline-zinc-950"
+          className="w-full h-full block text-start focus-visible:outline-zinc-950 p-1.5"
           aria-label={localizedProduct.name}
         >
           <ResilientImage
             src={product.main_image}
             alt={`${localizedProduct.name} — ${localizedCatName}`}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.04]"
           />
         </a>
 

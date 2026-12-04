@@ -1,12 +1,30 @@
 import type { StoreSettings } from './types';
 
+const FIGURINE_IMAGES = {
+  ahwaBoss: '/src/assets/images/fig_ahwa_boss_1796421775002.jpg',
+  tanteDrama: '/src/assets/images/fig_tante_drama_1796421777192.jpg',
+  taxiPhilosopher: '/src/assets/images/fig_taxi_philosopher_1796421780510.jpg',
+  trendCreator: '/src/assets/images/fig_trend_creator_1796421781231.jpg',
+  mamaShibshib: '/src/assets/images/fig_mama_shibshib_1796421783842.jpg',
+  shaabiStar: '/src/assets/images/fig_shaabi_star_1796421784068.jpg',
+  tarabDiva: '/assets/aistudio/Glamorous_Arab_Performer_Figurine_on_Speaker_Base_e5280e51.png',
+} as const;
+
+const KEYCHAIN_IMAGES = {
+  batman: '/src/assets/images/keychain_batman_3d_1796422835121.jpg',
+  spiderman: '/src/assets/images/keychain_spiderman_3d_1796422836090.jpg',
+  ironman: '/src/assets/images/keychain_ironman_3d_1796422838001.jpg',
+  deadpool: '/src/assets/images/keychain_deadpool_3d_1796422840802.jpg',
+  hulk: '/src/assets/images/keychain_hulk_3d_1796422840730.jpg',
+} as const;
+
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   general: {
     storeName: '13PlayX',
     logoUrl: '/assets/aistudio/image_f3d125c1.png',
-    tagline: 'مجسمات وتصميمات ألعاب بجودة استوديو',
+    tagline: 'مجسمات مصرية تريند بالصوت وميداليات ثلاثية الأبعاد',
     description:
-      'متجر 13PlayX لتصميم وتنفيذ المجسمات والمنتجات البلاستيكية وعالم الألعاب بتفاصيل متقنة وإصدارات مميزة لهواة الاقتناء.',
+      'متجر 13PlayX لمجسمات الشخصيات المصرية الكوميدية بقاعدة خشبية صوتية قابلة لإضافة صوتك الخاص، مع تشكيلة ميداليات ثلاثية الأبعاد لأشهر الأبطال.',
     email: 'support@13playx.com',
     phone: '01554941515',
     whatsapp: '201554941515',
@@ -59,13 +77,13 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
     defaultTheme: 'light',
     displayFont: 'Cairo',
     bodyFont: 'Cairo',
-    showDemoNotice: true,
+    showDemoNotice: false,
   },
   seo: {
-    metaTitle: '13PlayX | متجر المجسمات وتصميمات الألعاب',
+    metaTitle: '13PlayX | مجسمات شخصيات مصرية تريند كوميدي بالصوت',
     metaDescription:
-      'تسوق مجسمات الألعاب المتحركة ونماذج الميكا والمنتجات البلاستيكية المصممة في استوديو 13PlayX مع توصيل لجميع محافظات مصر.',
-    ogImage: '/src/assets/images/hero_collectibles_showcase_1795778960306.jpg',
+      'تسوق مجسمات الشخصيات المصرية الكوميدية والتريند المصنوعة يدويًا بقاعدة خشبية صوتية مدمجة من استوديو 13PlayX مع توصيل لجميع محافظات مصر.',
+    ogImage: FIGURINE_IMAGES.trendCreator,
   },
 };
 
@@ -92,6 +110,12 @@ async function runSchemaAndSeed(db: D1Database): Promise<void> {
         .prepare("SELECT key FROM store_settings WHERE key = 'store_settings'")
         .first<{ key: string }>();
       if (hasSettings) {
+        const migFlag = await db
+          .prepare("SELECT key FROM store_settings WHERE key = 'catalog_seed_v3'")
+          .first<{ key: string }>();
+        if (!migFlag) {
+          await migrateLegacyDemoCatalogInD1(db);
+        }
         return;
       }
     }
@@ -376,6 +400,71 @@ async function runSchemaAndSeed(db: D1Database): Promise<void> {
   await seedIfEmpty(db);
 }
 
+async function migrateLegacyDemoCatalogInD1(db: D1Database): Promise<void> {
+  try {
+    const legacy = await db
+      .prepare(
+        "SELECT COUNT(*) as cnt FROM products WHERE slug IN ('cyber-beast-mk-iv', 'mecha-guardian-aegis-7', 'pixel-monster-voxel-x')"
+      )
+      .first<{ cnt: number }>();
+
+    if ((legacy?.cnt || 0) > 0) {
+      await db.batch([
+        db.prepare(
+          "DELETE FROM products WHERE slug IN ('cyber-beast-mk-iv', 'mecha-guardian-aegis-7', 'pixel-monster-voxel-x')"
+        ),
+        db.prepare(
+          "DELETE FROM categories WHERE slug IN ('mecha-armor', 'cyber-beasts', 'designer-vinyl', 'scale-vehicles')"
+        ),
+        db.prepare("DELETE FROM homepage_sections"),
+      ]);
+    }
+
+    // Refine seeded v2 Egyptian comedy names only when still matching old v2 seeded titles
+    await db.batch([
+      db
+        .prepare("UPDATE products SET name = 'المعلم سلطان', is_best_seller = 0 WHERE slug = 'el-meallem-sultan' AND name = 'المعلم سلطان — ملك الروقان'")
+      ,
+      db
+        .prepare("UPDATE products SET name = 'طنط إنشراح' WHERE slug = 'tante-ensherah' AND name = 'طنط إنشراح — رادار العمارة'")
+      ,
+      db
+        .prepare("UPDATE products SET name = 'الأسطى رضا' WHERE slug = 'el-osta-reda' AND name = 'الأسطى رضا — فيلسوف الطريق'")
+      ,
+      db
+        .prepare("UPDATE products SET name = 'كيمو تريند' WHERE slug = 'kimo-trend' AND name = 'كيمو تريند — نجم السوشيال'")
+      ,
+      db
+        .prepare("UPDATE products SET name = 'الحاجة سعاد' WHERE slug = 'sett-el-kol' AND name = 'ست الكل — بطلة الشبشب الطائر'")
+      ,
+      db
+        .prepare("UPDATE products SET name = 'حمادة أبو الدهب' WHERE slug = 'el-nigm-el-shaabi' AND name = 'ولّعها يا فنان — نجم الفرح الشعبي'")
+      ,
+      db
+        .prepare("UPDATE products SET name = 'نجمة الطرب' WHERE slug = 'tarab-star-edition' AND name = 'نجمة الطرب — إصدار الاستوديو الخاص'")
+      ,
+      db
+        .prepare("UPDATE coupons SET min_order_amount = 300 WHERE code = 'PLAY10' AND min_order_amount = 900")
+      ,
+    ]);
+
+    // Ensure keychains category, 5 hero keychains, and keychains homepage section exist idempotently
+    await seedCatalogAndSections(db, true);
+
+    await db.batch([
+      db.prepare("UPDATE homepage_sections SET sort_order = 5 WHERE section_key = 'keychains_collection'"),
+      db.prepare("UPDATE homepage_sections SET sort_order = 6 WHERE section_key = 'best_sellers' AND sort_order = 5"),
+      db.prepare("UPDATE homepage_sections SET sort_order = 7 WHERE section_key = 'featured_products' AND sort_order = 6"),
+      db.prepare("UPDATE homepage_sections SET sort_order = 8 WHERE section_key = 'why_13playx' AND sort_order = 7"),
+      db.prepare("UPDATE homepage_sections SET sort_order = 9 WHERE section_key = 'newsletter' AND sort_order = 8"),
+      db.prepare("INSERT OR REPLACE INTO store_settings (key, value_json) VALUES ('catalog_seed_v2', 'true')"),
+      db.prepare("INSERT OR REPLACE INTO store_settings (key, value_json) VALUES ('catalog_seed_v3', 'true')"),
+    ]);
+  } catch {
+    // Non-fatal: keep serving existing records
+  }
+}
+
 async function seedIfEmpty(db: D1Database): Promise<void> {
   const settingsRow = await db.prepare('SELECT COUNT(*) as cnt FROM store_settings').first<{ cnt: number }>();
   if ((settingsRow?.cnt || 0) === 0) {
@@ -385,167 +474,473 @@ async function seedIfEmpty(db: D1Database): Promise<void> {
       .run();
   }
 
-  const catRow = await db.prepare('SELECT COUNT(*) as cnt FROM categories').first<{ cnt: number }>();
-  if ((catRow?.cnt || 0) === 0) {
+  await seedCatalogAndSections(db, false);
+
+  await db.batch([
+    db.prepare("INSERT OR IGNORE INTO store_settings (key, value_json) VALUES ('catalog_seed_v2', 'true')"),
+    db.prepare("INSERT OR IGNORE INTO store_settings (key, value_json) VALUES ('catalog_seed_v3', 'true')"),
+  ]);
+
+  const cmsRow = await db.prepare('SELECT COUNT(*) as cnt FROM cms_pages').first<{ cnt: number }>();
+  if ((cmsRow?.cnt || 0) === 0) {
     await db.batch([
       db
-        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
         .bind(
-          'ميكا ودروع',
-          'mecha-armor',
-          'مجسمات ميكا بمقياس 1/12 ومفاصل متعددة للحركة مع أسلحة وإكسسوارات قابلة للتبديل.',
-          '/src/assets/images/product_mecha_guardian_1795778960787.jpg',
-          1,
-          1
+          'about-us',
+          'عن 13PlayX',
+          'مجسمات شخصيات مصرية كوميدية مصنوعة يدويًا بقاعدة صوتية مدمجة.',
+          `بدأت فكرة 13PlayX لتقديم هدايا ومجسمات مختلفة بروح مصرية خفيفة الدم وجودة استوديو عالية.\n\nكل مجسم يُصب ويُلوّن بعناية ويقف على قاعدة خشبية طبيعية مزوّدة بسماعة مدمجة يمكنك تشغيل إفيهات كوميدية عليها أو إضافة تسجيلك الصوتي الخاص.\n\nنراجع كل قطعة قبل التغليف والشحن لضمان وصولها كهدية مثالية لجميع محافظات مصر.`,
+          FIGURINE_IMAGES.trendCreator
         ),
       db
-        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
         .bind(
-          'وحوش سيبرانية',
-          'cyber-beasts',
-          'مجسمات كائنات روبوتية متحركة مصنوعة من خامات ABS المتينة ومفاصل ثابتة.',
-          '/src/assets/images/product_cyber_beast_1795778958655.jpg',
-          2,
-          1
+          'contact-us',
+          'تواصل معنا',
+          'دعم مباشر عبر واتساب والهاتف والبريد الإلكتروني.',
+          `هل لديك استفسار عن المقاسات أو إضافة صوتك الخاص أو حالة طلبك؟\n\nواتساب وهاتف: 01554941515\nالبريد الإلكتروني: support@13playx.com\nساعات العمل: من السبت إلى الخميس، من 10 صباحًا حتى 8 مساءً بتوقيت القاهرة.\n\nيرجى تجهيز رقم الطلب عند التواصل معنا حتى نتمكن من مساعدتك بأسرع وقت.`,
+          ''
         ),
       db
-        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
         .bind(
-          'فينيل فني',
-          'designer-vinyl',
-          'تصميمات فوكسل ومجسمات فنية محدودة بتشطيب مطفي أنيق يناسب مكاتب الألعاب.',
-          '/src/assets/images/product_pixel_monster_1795778961258.jpg',
-          3,
-          1
+          'privacy-policy',
+          'سياسة الخصوصية',
+          'كيف نحافظ على سرية بياناتك ومعلومات طلباتك في 13PlayX.',
+          `نجمع في 13PlayX البيانات الضرورية فقط لتجهيز وتأكيد وتوصيل طلبك، مثل الاسم ورقم الهاتف وعنوان الشحن وصورة التحويل الاختيارية.\n\nلا نشارك أو نبيع بيانات العملاء لأي جهة خارجية، ويتم مراجعة صور تحويلات إنستاباي من قبل فريق الطلبات المختص فقط.`,
+          ''
         ),
       db
-        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
         .bind(
-          'سيارات ونماذج',
-          'scale-vehicles',
-          'نماذج سيارات رياضية ومجسمات عرض مصبوبة بتفاصيل دقيقة لهواة التجميع.',
-          '/src/assets/images/product_neon_racer_1795778961155.jpg',
-          4,
-          1
+          'terms-conditions',
+          'الشروط والأحكام',
+          'القواعد المنظمة للطلبات وتأكيد الدفع والأسعار.',
+          `جميع الأسعار في متجر 13PlayX معروضة بالجنيه المصري. يبدأ تجهيز المجسمات المخصصة بالصوت بعد تأكيد ديبوزيت 50% أو كامل المبلغ عبر إنستاباي.\n\nيتم تحديث المخزون تلقائيًا مع كل طلب مؤكد.`,
+          ''
+        ),
+      db
+        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
+        .bind(
+          'shipping-policy',
+          'سياسة الشحن والتوصيل',
+          'شحن سريع وتغليف محمي لجميع محافظات مصر.',
+          `يتم تجهيز وشحن الطلبات خلال 24 إلى 48 ساعة عمل بعد تأكيد التحويل أو مراجعة الطلب عبر واتساب.\n\nتتراوح مدة التوصيل بين 2 و4 أيام عمل للقاهرة والجيزة والإسكندرية والدلتا، ومن 3 إلى 5 أيام عمل لمحافظات الصعيد والبحر الأحمر. الطلبات التي تتجاوز 4,000 ج.م تحصل على شحن مجاني تلقائيًا.`,
+          ''
+        ),
+      db
+        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
+        .bind(
+          'return-policy',
+          'سياسة الاستبدال والاسترجاع',
+          'فحص سهل واستبدال سريع في حال وجود أي تلف أثناء الشحن.',
+          `يرجى فحص الطرد عند الاستلام. في حال وصول أي مجسم بتلف ناتج عن الشحن أو مشكلة في الصوت، تواصل معنا عبر واتساب (01554941515) خلال 48 ساعة مع صور واضحة ليتم استبدال القطعة فورًا.\n\nيشترط للاسترجاع أن يكون المنتج غير مستخدم وفي عبوته الأصلية.`,
+          ''
         ),
     ]);
   }
 
+  const couponRow = await db.prepare('SELECT COUNT(*) as cnt FROM coupons').first<{ cnt: number }>();
+  if ((couponRow?.cnt || 0) === 0) {
+    await db
+      .prepare('INSERT OR IGNORE INTO coupons (code, discount_type, discount_value, min_order_amount, max_uses, is_active) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind('PLAY10', 'percentage', 10, 300, 100, 1)
+      .run();
+  }
+}
+
+async function seedCatalogAndSections(db: D1Database, forceInsert: boolean): Promise<void> {
+  const catRow = await db.prepare('SELECT COUNT(*) as cnt FROM categories').first<{ cnt: number }>();
+  if (forceInsert || (catRow?.cnt || 0) === 0) {
+    await db.batch([
+      db
+        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind('نجوم الكوميديا', 'comedy-icons', 'مجسمات كاريكاتير كوميدية لأشهر شخصيات الشارع والقهوة المصرية.', FIGURINE_IMAGES.ahwaBoss, 1, 1),
+      db
+        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind('البيت المصري', 'egyptian-home', 'أظرف شخصيات البيت المصري والجيران بلمسة ضحك وقاعدة صوتية.', FIGURINE_IMAGES.mamaShibshib, 2, 1),
+      db
+        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind('تريندات السوشيال', 'viral-trends', 'مجسمات مستوحاة من أشهر تريندات ومقالب السوشيال ميديا.', FIGURINE_IMAGES.trendCreator, 3, 1),
+      db
+        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind('الطرب والفرح الشعبي', 'shaabi-tarab', 'نجوم الطرب والأفراح الشعبية بقاعدة سماعة خشبية مدمجة.', FIGURINE_IMAGES.shaabiStar, 4, 1),
+      db
+        .prepare('INSERT OR IGNORE INTO categories (name, slug, description, image_url, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind('ميداليات', 'keychains', 'ميداليات 3D فاخرة لأشهر الأبطال الخارقين بحلقة معدنية وستراب سيليكون.', KEYCHAIN_IMAGES.batman, 5, 1),
+    ]);
+  }
+
   const prodRow = await db.prepare('SELECT COUNT(*) as cnt FROM products').first<{ cnt: number }>();
-  if ((prodRow?.cnt || 0) === 0) {
+  if (forceInsert || (prodRow?.cnt || 0) === 0) {
     const catsRes = await db.prepare('SELECT id, slug FROM categories').all<{ id: number; slug: string }>();
     const catMap = new Map((catsRes.results || []).map((c) => [c.slug, c.id]));
 
-    const demoProducts = [
+    const catalogProducts = [
       {
-        name: 'وحش سيبراني Cyber Beast MK-IV',
-        slug: 'cyber-beast-mk-iv',
-        sku: '13PX-CB01',
-        categoryId: catMap.get('cyber-beasts') || null,
-        shortDesc: 'مجسم فهد سيبراني باللون الأسود المطفي مع تفاصيل ليموني و28 نقطة حركة.',
+        name: 'المعلم سلطان',
+        slug: 'el-meallem-sultan',
+        sku: '13PX-EG01',
+        categoryId: catMap.get('comedy-icons') || null,
+        shortDesc: 'مجسم القهوة البلدي بكوباية الشاي بالنعناع على قاعدة خشبية بسماعة.',
         fullDesc:
-          'تم تصميم Cyber Beast MK-IV ليعطيك حرية كاملة في تغيير وضعيات العرض على مكتبك أو رف المقتنيات. يجمع بين ألواح ABS باللون الأسود المطفي ومفاصل قوية تحافظ على ثبات الوضعية، مع ذيل مرن وقاعدة عرض سداسية متزنة.',
-        regularPrice: 2450,
-        salePrice: 1990,
-        stock: 18,
-        featured: 1,
-        newArrival: 1,
-        bestSeller: 1,
-        mainImage: '/src/assets/images/product_cyber_beast_1795778958655.jpg',
-        gallery: [
-          '/src/assets/images/product_cyber_beast_1795778958655.jpg',
-          '/src/assets/images/promo_workshop_banner_1795778963503.jpg',
-        ],
-        specs: [
-          { label: 'المقياس', value: '1/10 للمقتنيات' },
-          { label: 'نقاط الحركة', value: '28 مفصل متحرك' },
-          { label: 'الإصدار', value: 'الدفعة التجريبية الأولى' },
-          { label: 'التشطيب', value: 'أسود مطفي مع ليموني' },
-        ],
-        dimensions: 'الطول 24 سم × الارتفاع 13 سم × العرض 8 سم',
-        materials: 'بلاستيك ABS عالي التحمل ومفاصل POM ثابتة',
-        careInfo: 'يُنظف بفرشاة ناعمة أو قطعة قماش جافة، ويُحفظ بعيدًا عن أشعة الشمس المباشرة.',
-        tags: ['وحش سيبراني', 'متحرك', 'أسود مطفي', 'إصدار محدود'],
-        salesCount: 42,
-        viewsCount: 310,
-        variants: [
-          { name: 'الإصدار', option_value: 'النسخة الأساسية (أسود مطفي)', price_delta: 0, stock_quantity: 12, sku_suffix: '-STD' },
-          { name: 'الإصدار', option_value: 'نسخة مع قاعدة عرض إضافية', price_delta: 350, stock_quantity: 6, sku_suffix: '-PLX' },
-        ],
-      },
-      {
-        name: 'الحارس الآلي Mecha Guardian Aegis-7',
-        slug: 'mecha-guardian-aegis-7',
-        sku: '13PX-MG02',
-        categoryId: catMap.get('mecha-armor') || null,
-        shortDesc: 'مجسم ميكا مدرع بمقياس 1/12 مزود بدرع حماية وبندقية قابلة للفك والتركيب.',
-        fullDesc:
-          'يجمع Mecha Guardian Aegis-7 بين الدروع البيضاء اللامعة والهيكل المعدني الداكن مع 34 نقطة حركة كاملة. يأتي مع درع وبندقية و4 أطقم يد قابلة للتبديل لتنفيذ مختلف وضعيات الأكشن بسهولة.',
-        regularPrice: 3200,
-        salePrice: 2790,
-        stock: 14,
-        featured: 1,
-        newArrival: 1,
-        bestSeller: 1,
-        mainImage: '/src/assets/images/product_mecha_guardian_1795778960787.jpg',
-        gallery: [
-          '/src/assets/images/product_mecha_guardian_1795778960787.jpg',
-          '/src/assets/images/promo_workshop_banner_1795778963503.jpg',
-        ],
-        specs: [
-          { label: 'المقياس', value: '1/12 هيكل تكتيكي' },
-          { label: 'نقاط الحركة', value: '34 نقطة حركة' },
-          { label: 'الملحقات', value: 'درع وبندقية و4 أطقم يد' },
-          { label: 'الوزن', value: '420 جم' },
-        ],
-        dimensions: 'الارتفاع 19.5 سم × العرض 11 سم',
-        materials: 'بلاستيك ABS محقون مع محاور معدنية في المفاصل الرئيسية',
-        careInfo: 'في الأجواء الباردة يُفضل تحريك المفاصل برفق قبل تغيير الوضعية.',
-        tags: ['ميكا', 'مدرع', 'تكتيكي', '1/12'],
-        salesCount: 58,
-        viewsCount: 495,
-        variants: [
-          { name: 'اللون', option_value: 'أبيض لؤلؤي / رمادي داكن', price_delta: 0, stock_quantity: 14, sku_suffix: '-PW' },
-        ],
-      },
-      {
-        name: 'مجسم الفوكسل Pixel Monster Voxel-X',
-        slug: 'pixel-monster-voxel-x',
-        sku: '13PX-PM04',
-        categoryId: catMap.get('designer-vinyl') || null,
-        shortDesc: 'مجسم فني هندسي بلونين ليموني وفحمي مع قاعدة عرض متزنة.',
-        fullDesc:
-          'تصميم مستوحى من أشكال الفوكسل الكلاسيكية بلمسة عصرية حادة، يجمع بين اللون الليموني المميز لهوية 13PlayX والرمادي الداكن المطفي، مع قاعدة ثقيلة تحافظ على ثبات المجسم على المكتب.',
+          'المعلم سلطان بالصديري النبيتي المطرز وشنبه العريض وكوباية الشاي بالنعناع. مصبوب من ريزن عالي الجودة ومدهون يدويًا فوق قاعدة خشبية صوتية بإفيهات جاهزة أو بتسجيلك الصوتي الخاص.',
         regularPrice: 1450,
-        salePrice: 1250,
-        stock: 25,
+        salePrice: 1190,
+        stock: 22,
         featured: 1,
         newArrival: 1,
-        bestSeller: 1,
-        mainImage: '/src/assets/images/product_pixel_monster_1795778961258.jpg',
-        gallery: [
-          '/src/assets/images/product_pixel_monster_1795778961258.jpg',
-          '/src/assets/images/promo_workshop_banner_1795778963503.jpg',
-        ],
+        bestSeller: 0,
+        mainImage: FIGURINE_IMAGES.ahwaBoss,
         specs: [
-          { label: 'السلسلة', value: 'مجسمات 13PlayX الفنية' },
-          { label: 'الحركة', value: 'أكتاف ورقبة دوارة' },
-          { label: 'القاعدة', value: 'قاعدة حجرية متزنة' },
-          { label: 'الألوان', value: 'ليموني وفحمي مطفي' },
+          { label: 'الارتفاع', value: '18 سم مع القاعدة' },
+          { label: 'القاعدة', value: 'خشب زان بسماعة وزرار تشغيل' },
         ],
-        dimensions: 'الارتفاع 16 سم × العرض 14 سم × العمق 10 سم',
-        materials: 'فينيل سميك عالي الجودة بطبقة حماية مطفية',
-        careInfo: 'يُمسح بقطعة قماش جافة خالية من الوبر فقط دون استخدام الكحول.',
-        tags: ['مجسم فني', 'فوكسل', 'ليموني', 'ديكور مكتب'],
-        salesCount: 64,
-        viewsCount: 520,
+        dimensions: '18 × 10 سم',
+        materials: 'ريزن عالي الجودة وقاعدة خشبية طبيعية',
+        careInfo: 'يُمسح بقطعة قماش جافة ناعمة.',
+        tags: ['كوميدي', 'المعلم', 'شاي بالنعناع', 'هدية', 'تريند'],
+        salesCount: 94,
+        viewsCount: 680,
         variants: [
-          { name: 'الألوان', option_value: 'ليموني / فحمي', price_delta: 0, stock_quantity: 25, sku_suffix: '-VC' },
+          { name: 'الصوت', option_value: 'إفيهات كوميدية جاهزة', price_delta: 0, stock_quantity: 14, sku_suffix: '-STD' },
+          { name: 'الصوت', option_value: 'إضافة صوتك الخاص', price_delta: 200, stock_quantity: 8, sku_suffix: '-VOC' },
+        ],
+      },
+      {
+        name: 'طنط إنشراح',
+        slug: 'tante-ensherah',
+        sku: '13PX-EG02',
+        categoryId: catMap.get('egyptian-home') || null,
+        shortDesc: 'أشهر رد فعل مصري بالنظارة وفنجان القهوة مع قاعدة صوتية خشبية.',
+        fullDesc:
+          'مجسم طنط إنشراح بتفاصيل القفطان المطرز والنظارة وفنجان القهوة وضحكة الدهشة الشهيرة. قطعة ديكور وهدية مضمونة الضحك للمكتب أو البيت مع إمكانية تسجيل صوتك على القاعدة الخشبية.',
+        regularPrice: 1490,
+        salePrice: 1250,
+        stock: 19,
+        featured: 0,
+        newArrival: 1,
+        bestSeller: 1,
+        mainImage: FIGURINE_IMAGES.tanteDrama,
+        specs: [
+          { label: 'الارتفاع', value: '19 سم مع القاعدة' },
+          { label: 'القاعدة', value: 'خشب طبيعي بسماعة مدمجة' },
+        ],
+        dimensions: '19 × 10 سم',
+        materials: 'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
+        careInfo: 'يُنظف بفرشاة ناعمة أو قماش جاف.',
+        tags: ['طنط إنشراح', 'كوميدي', 'البيت المصري', 'قهوة', 'تريند'],
+        salesCount: 112,
+        viewsCount: 820,
+        variants: [
+          { name: 'الصوت', option_value: 'إفيهات كوميدية جاهزة', price_delta: 0, stock_quantity: 12, sku_suffix: '-STD' },
+          { name: 'الصوت', option_value: 'إضافة صوتك الخاص', price_delta: 200, stock_quantity: 7, sku_suffix: '-VOC' },
+        ],
+      },
+      {
+        name: 'الأسطى رضا',
+        slug: 'el-osta-reda',
+        sku: '13PX-EG03',
+        categoryId: catMap.get('comedy-icons') || null,
+        shortDesc: 'حركة الإيد المصرية الشهيرة والسبحة على قاعدة سماعة خشبية.',
+        fullDesc:
+          'الأسطى رضا بالكاب ونظارة الأفياتور والسبحة وحركة «اصبر بس أفهمك» اللي كل مصر عارفاها! هدية تحفة لأصحابك وللمكتب بجودة تلوين استوديو وقاعدة صوتية قابلة للشحن.',
+        regularPrice: 1390,
+        salePrice: 1150,
+        stock: 16,
+        featured: 1,
+        newArrival: 1,
+        bestSeller: 0,
+        mainImage: FIGURINE_IMAGES.taxiPhilosopher,
+        specs: [
+          { label: 'الارتفاع', value: '19 سم مع القاعدة' },
+          { label: 'القاعدة', value: 'سماعة خشبية شحن USB-C' },
+        ],
+        dimensions: '19 × 10 سم',
+        materials: 'ريزن متين وقاعدة خشبية بسماعة',
+        careInfo: 'يُحفظ بعيدًا عن الماء والحرارة المباشرة.',
+        tags: ['الأسطى رضا', 'تريند', 'كوميدي', 'شارع مصري'],
+        salesCount: 76,
+        viewsCount: 540,
+        variants: [
+          { name: 'الصوت', option_value: 'إفيهات كوميدية جاهزة', price_delta: 0, stock_quantity: 10, sku_suffix: '-STD' },
+          { name: 'الصوت', option_value: 'إضافة صوتك الخاص', price_delta: 200, stock_quantity: 6, sku_suffix: '-VOC' },
+        ],
+      },
+      {
+        name: 'كيمو تريند',
+        slug: 'kimo-trend',
+        sku: '13PX-EG04',
+        categoryId: catMap.get('viral-trends') || null,
+        shortDesc: 'إصدار 13PlayX بالهودي الأسود والليموني مع موبايل ورينج لايت.',
+        fullDesc:
+          'كيمو صانع المحتوى الكوميدي بالهودي المميز بألوان 13PlayX، السماعة حول الرقبة والموبايل بالرينج لايت. مثالي لمكاتب الجيمينج والستريمرز مع إمكانية إضافة صوتك أو تريندك المفضل.',
+        regularPrice: 1550,
+        salePrice: 1290,
+        stock: 25,
+        featured: 0,
+        newArrival: 1,
+        bestSeller: 0,
+        mainImage: FIGURINE_IMAGES.trendCreator,
+        specs: [
+          { label: 'الارتفاع', value: '19.5 سم مع القاعدة' },
+          { label: 'القاعدة', value: 'خشب طبيعي بسماعة مدمجة' },
+        ],
+        dimensions: '19.5 × 10 سم',
+        materials: 'ريزن تشطيب مطفي وقاعدة خشب طبيعي',
+        careInfo: 'يُمسح بقطعة قماش جافة خالية من الوبر.',
+        tags: ['تريند', 'تيك توك', 'سوشيال ميديا', 'جيمينج', 'كوميدي'],
+        salesCount: 88,
+        viewsCount: 710,
+        variants: [
+          { name: 'الصوت', option_value: 'إفيهات تريند جاهزة', price_delta: 0, stock_quantity: 15, sku_suffix: '-STD' },
+          { name: 'الصوت', option_value: 'إضافة صوتك الخاص', price_delta: 200, stock_quantity: 10, sku_suffix: '-VOC' },
+        ],
+      },
+      {
+        name: 'الحاجة سعاد',
+        slug: 'sett-el-kol',
+        sku: '13PX-EG05',
+        categoryId: catMap.get('egyptian-home') || null,
+        shortDesc: 'أشهر لقطة في كل بيت مصري بالشبشب الأحمر والنظرة الحاسمة.',
+        fullDesc:
+          'أحلى هدية كوميدية لعيد الأم أو لأخواتك وصحابك! مجسم ست الكل بتفاصيل المريلة المطرزة والنظارة والشبشب الأحمر الشهير فوق قاعدة خشبية صوتية تسجّل عليها رسالتك أو أشهر جُملها.',
+        regularPrice: 1450,
+        salePrice: 1190,
+        stock: 20,
+        featured: 1,
+        newArrival: 0,
+        bestSeller: 1,
+        mainImage: FIGURINE_IMAGES.mamaShibshib,
+        specs: [
+          { label: 'الارتفاع', value: '19 سم مع القاعدة' },
+          { label: 'القاعدة', value: 'خشب زان بزرار نحاسي وسماعة' },
+        ],
+        dimensions: '19 × 10 سم',
+        materials: 'ريزن مدهون يدويًا وقاعدة خشب طبيعي',
+        careInfo: 'يُمسح بقطعة قماش جافة ناعمة.',
+        tags: ['ست الكل', 'ماما', 'الشبشب', 'البيت المصري', 'هدية'],
+        salesCount: 145,
+        viewsCount: 980,
+        variants: [
+          { name: 'الصوت', option_value: 'إفيهات البيت المصري', price_delta: 0, stock_quantity: 12, sku_suffix: '-STD' },
+          { name: 'الصوت', option_value: 'إضافة صوتك الخاص', price_delta: 200, stock_quantity: 8, sku_suffix: '-VOC' },
+        ],
+      },
+      {
+        name: 'حمادة أبو الدهب',
+        slug: 'el-nigm-el-shaabi',
+        sku: '13PX-EG06',
+        categoryId: catMap.get('shaabi-tarab') || null,
+        shortDesc: 'بدلة ذهبي لامعة ومايك ذهبي وضحكة تشغّل أي قاعدة.',
+        fullDesc:
+          'نجم الأفراح والمهرجانات الكوميدي بجاكيت الترتر الذهبي والمايك والقلادة الفرعونية ووقفة المسرح الأسطورية. مزوّد بقاعدة خشبية بسماعة عالية النقاء لأشهر الإفيهات أو صوتك الخاص.',
+        regularPrice: 1650,
+        salePrice: 1390,
+        stock: 14,
+        featured: 0,
+        newArrival: 0,
+        bestSeller: 1,
+        mainImage: FIGURINE_IMAGES.shaabiStar,
+        specs: [
+          { label: 'الارتفاع', value: '20 سم مع القاعدة' },
+          { label: 'القاعدة', value: 'خشب طبيعي بسماعة مدمجة' },
+        ],
+        dimensions: '20 × 10.5 سم',
+        materials: 'ريزن بلمسة ذهبية معدنية وقاعدة خشب طبيعي',
+        careInfo: 'يُنظف بفرشاة جافة للحفاظ على لمعة الذهبي.',
+        tags: ['فرح شعبي', 'تريند', 'كوميدي', 'مايك', 'هدية'],
+        salesCount: 103,
+        viewsCount: 740,
+        variants: [
+          { name: 'الصوت', option_value: 'إفيهات وأجواء فرح', price_delta: 0, stock_quantity: 9, sku_suffix: '-STD' },
+          { name: 'الصوت', option_value: 'إضافة صوتك الخاص', price_delta: 200, stock_quantity: 5, sku_suffix: '-VOC' },
+        ],
+      },
+      {
+        name: 'نجمة الطرب',
+        slug: 'tarab-star-edition',
+        sku: '13PX-EG07',
+        categoryId: catMap.get('shaabi-tarab') || null,
+        shortDesc: 'إصدار الاستوديو الخاص بالقفطان الأبيض المطرز وقاعدة صوتية خشبية.',
+        fullDesc:
+          'الإصدار الرئيسي من استوديو 13PlayX بتفاصيل القفطان الأبيض والتطريز الذهبي والإكسسوارات والابتسامة اللامعة، يقف على قاعدة خشبية بسماعة مدمجة تتيح إضافة رسالتك الصوتية الخاصة.',
+        regularPrice: 1890,
+        salePrice: 1590,
+        stock: 12,
+        featured: 1,
+        newArrival: 0,
+        bestSeller: 0,
+        mainImage: FIGURINE_IMAGES.tarabDiva,
+        specs: [
+          { label: 'الارتفاع', value: '22 سم مع القاعدة' },
+          { label: 'القاعدة', value: 'خشب بلوط بسماعة وزرار تشغيل' },
+        ],
+        dimensions: '22 × 11 سم',
+        materials: 'ريزن ساتان فاخر وقاعدة خشب طبيعي',
+        careInfo: 'يُمسح بقطعة قماش جافة ناعمة.',
+        tags: ['نجمة الطرب', 'إصدار خاص', 'قاعدة صوتية', 'هدية فاخرة'],
+        salesCount: 86,
+        viewsCount: 910,
+        variants: [
+          { name: 'الصوت', option_value: 'إصدار الصوت الجاهز', price_delta: 0, stock_quantity: 7, sku_suffix: '-STD' },
+          { name: 'الصوت', option_value: 'إضافة صوتك الخاص', price_delta: 200, stock_quantity: 5, sku_suffix: '-VOC' },
+        ],
+      },
+      {
+        name: 'ميدالية باتمان 3D',
+        slug: 'batman-3d-keychain',
+        sku: '13PX-KC01',
+        categoryId: catMap.get('keychains') || null,
+        shortDesc: 'ميدالية باتمان مجسمة أسود مطفي مع ستراب سيليكون وشعار الخفاش.',
+        fullDesc:
+          'ميدالية باتمان ثلاثية الأبعاد بتفاصيل البدلة السوداء المطفية والحزام الذهبي وحلقة معدن متينة مع ستراب سيليكون مقاوم للقطع — مثالية لمفاتيح السيارة والشنط.',
+        regularPrice: 220,
+        salePrice: 165,
+        stock: 45,
+        featured: 0,
+        newArrival: 0,
+        bestSeller: 1,
+        mainImage: KEYCHAIN_IMAGES.batman,
+        specs: [
+          { label: 'المقاس', value: '6.5 سم (المجسم)' },
+          { label: 'الخامة', value: 'سيليكون PVC وحلقة معدن' },
+        ],
+        dimensions: '6.5 × 4.5 سم',
+        materials: 'PVC ثلاثي الأبعاد + معدن مطلي غير قابل للصدأ',
+        careInfo: 'تُمسح بقطعة قماش مبللة بلطف.',
+        tags: ['ميدالية', 'باتمان', 'أبطال خارقين', 'هدية', 'مفاتيح'],
+        salesCount: 164,
+        viewsCount: 890,
+        variants: [
+          { name: 'الإصدار', option_value: 'حلقة معدنية فقط', price_delta: 0, stock_quantity: 20, sku_suffix: '-RING' },
+          { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش', price_delta: 35, stock_quantity: 25, sku_suffix: '-STRAP' },
+        ],
+      },
+      {
+        name: 'ميدالية سبايدر مان 3D',
+        slug: 'spiderman-3d-keychain',
+        sku: '13PX-KC02',
+        categoryId: catMap.get('keychains') || null,
+        shortDesc: 'ميدالية سبايدر مان بوضعية إطلاق الشبكة وستراب أحمر منقوش.',
+        fullDesc:
+          'ميدالية سبايدر مان مجسمة بألوان أحمر وأزرق لامعة وتفاصيل شبكة بارزة مع جنش معدني أسود وستراب سيليكون أحمر أنيق للمفاتيح وحقائب الظهر.',
+        regularPrice: 220,
+        salePrice: 165,
+        stock: 42,
+        featured: 0,
+        newArrival: 0,
+        bestSeller: 0,
+        mainImage: KEYCHAIN_IMAGES.spiderman,
+        specs: [
+          { label: 'المقاس', value: '6.5 سم (المجسم)' },
+          { label: 'الخامة', value: 'سيليكون PVC وحلقة معدن' },
+        ],
+        dimensions: '6.5 × 5 سم',
+        materials: 'PVC ثلاثي الأبعاد + جنش معدن أسود',
+        careInfo: 'تُمسح بقطعة قماش مبللة بلطف.',
+        tags: ['ميدالية', 'سبايدر مان', 'أبطال خارقين', 'هدية', 'مفاتيح'],
+        salesCount: 152,
+        viewsCount: 840,
+        variants: [
+          { name: 'الإصدار', option_value: 'حلقة معدنية فقط', price_delta: 0, stock_quantity: 18, sku_suffix: '-RING' },
+          { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش', price_delta: 35, stock_quantity: 24, sku_suffix: '-STRAP' },
+        ],
+      },
+      {
+        name: 'ميدالية آيرون مان 3D',
+        slug: 'ironman-3d-keychain',
+        sku: '13PX-KC03',
+        categoryId: catMap.get('keychains') || null,
+        shortDesc: 'ميدالية آيرون مان بلمعة معدنية أحمر وذهبي مع حلقة وجنش ذهبي.',
+        fullDesc:
+          'ميدالية آيرون مان ثلاثية الأبعاد بتشطيب ميتاليك أحمر وذهبي فاخر وتفاصيل مفاعل الصدر، مزوّدة بحلقة وجنش بلون ذهبي مطفي وستراب سيليكون نبيتي.',
+        regularPrice: 240,
+        salePrice: 185,
+        stock: 36,
+        featured: 0,
+        newArrival: 0,
+        bestSeller: 0,
+        mainImage: KEYCHAIN_IMAGES.ironman,
+        specs: [
+          { label: 'المقاس', value: '6.5 سم (المجسم)' },
+          { label: 'الخامة', value: 'ريزن PVC ميتاليك + معدن ذهبي' },
+        ],
+        dimensions: '6.5 × 4 سم',
+        materials: 'PVC بلمسة معدنية + معدن مطلي ذهبي',
+        careInfo: 'تُمسح بقطعة قماش جافة للحفاظ على اللمعة.',
+        tags: ['ميدالية', 'آيرون مان', 'مارفل', 'أبطال خارقين', 'مفاتيح'],
+        salesCount: 118,
+        viewsCount: 670,
+        variants: [
+          { name: 'الإصدار', option_value: 'حلقة معدنية فقط', price_delta: 0, stock_quantity: 16, sku_suffix: '-RING' },
+          { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش', price_delta: 35, stock_quantity: 20, sku_suffix: '-STRAP' },
+        ],
+      },
+      {
+        name: 'ميدالية ديدبول 3D',
+        slug: 'deadpool-3d-keychain',
+        sku: '13PX-KC04',
+        categoryId: catMap.get('keychains') || null,
+        shortDesc: 'ميدالية ديدبول الكوميدية بالسيفين وحبل مضفّر أحمر وأسود.',
+        fullDesc:
+          'ميدالية ديدبول المجسمة بالغمزة الكوميدية والسيوف المتقاطعة على الظهر مع جنش معدن داكن وستراب مضفّر متين بلونين أحمر وأسود.',
+        regularPrice: 230,
+        salePrice: 175,
+        stock: 38,
+        featured: 0,
+        newArrival: 0,
+        bestSeller: 0,
+        mainImage: KEYCHAIN_IMAGES.deadpool,
+        specs: [
+          { label: 'المقاس', value: '6.5 سم (المجسم)' },
+          { label: 'الخامة', value: 'PVC مطفي + ستراب مضفّر' },
+        ],
+        dimensions: '6.5 × 4.5 سم',
+        materials: 'PVC ثلاثي الأبعاد + معدن مضاد للصدأ',
+        careInfo: 'تُمسح بقطعة قماش جافة أو مبللة خفيفًا.',
+        tags: ['ميدالية', 'ديدبول', 'كوميدي', 'أبطال خارقين', 'مفاتيح'],
+        salesCount: 131,
+        viewsCount: 720,
+        variants: [
+          { name: 'الإصدار', option_value: 'حلقة معدنية فقط', price_delta: 0, stock_quantity: 16, sku_suffix: '-RING' },
+          { name: 'الإصدار', option_value: 'مع ستراب مضفّر وجنش', price_delta: 35, stock_quantity: 22, sku_suffix: '-STRAP' },
+        ],
+      },
+      {
+        name: 'ميدالية هالك 3D',
+        slug: 'hulk-3d-keychain',
+        sku: '13PX-KC05',
+        categoryId: catMap.get('keychains') || null,
+        shortDesc: 'ميدالية هالك المجسمة بوقفة القوة مع جنش معدن وستراب أخضر.',
+        fullDesc:
+          'ميدالية هالك ثلاثية الأبعاد بتفاصيل العضلات والألوان الزاهية مع حلقة وجنش معدن متين وستراب سيليكون أخضر غامق — هدية شبابية مميزة ومناسبة لمفاتيح العربية والشنط.',
+        regularPrice: 220,
+        salePrice: 165,
+        stock: 34,
+        featured: 0,
+        newArrival: 0,
+        bestSeller: 0,
+        mainImage: KEYCHAIN_IMAGES.hulk,
+        specs: [
+          { label: 'المقاس', value: '6.5 سم (المجسم)' },
+          { label: 'الخامة', value: 'سيليكون PVC وحلقة معدن' },
+        ],
+        dimensions: '6.5 × 5.5 سم',
+        materials: 'PVC ثلاثي الأبعاد + جنش معدن داكن',
+        careInfo: 'تُمسح بقطعة قماش مبللة بلطف.',
+        tags: ['ميدالية', 'هالك', 'أبطال خارقين', 'هدية', 'مفاتيح'],
+        salesCount: 96,
+        viewsCount: 580,
+        variants: [
+          { name: 'الإصدار', option_value: 'حلقة معدنية فقط', price_delta: 0, stock_quantity: 14, sku_suffix: '-RING' },
+          { name: 'الإصدار', option_value: 'مع ستراب سيليكون وجنش', price_delta: 35, stock_quantity: 20, sku_suffix: '-STRAP' },
         ],
       },
     ];
 
-    for (const p of demoProducts) {
+    for (const p of catalogProducts) {
       const info = await db
         .prepare(`
           INSERT OR IGNORE INTO products (
@@ -570,7 +965,7 @@ async function seedIfEmpty(db: D1Database): Promise<void> {
           p.featured,
           p.newArrival,
           p.bestSeller,
-          1,
+          0,
           p.mainImage,
           JSON.stringify(p.specs),
           p.dimensions,
@@ -585,14 +980,11 @@ async function seedIfEmpty(db: D1Database): Promise<void> {
       if (!info.meta.changes) continue;
 
       const productId = Number(info.meta.last_row_id);
-      const subStmts: D1PreparedStatement[] = [];
-      p.gallery.forEach((imgUrl, idx) => {
-        subStmts.push(
-          db
-            .prepare('INSERT INTO product_images (product_id, image_url, sort_order, is_primary) VALUES (?, ?, ?, ?)')
-            .bind(productId, imgUrl, idx, idx === 0 ? 1 : 0)
-        );
-      });
+      const subStmts: D1PreparedStatement[] = [
+        db
+          .prepare('INSERT INTO product_images (product_id, image_url, sort_order, is_primary) VALUES (?, ?, ?, ?)')
+          .bind(productId, p.mainImage, 0, 1),
+      ];
       p.variants.forEach((v) => {
         subStmts.push(
           db
@@ -602,161 +994,88 @@ async function seedIfEmpty(db: D1Database): Promise<void> {
             .bind(productId, v.name, v.option_value, v.price_delta, v.stock_quantity, v.sku_suffix)
         );
       });
-      if (subStmts.length > 0) {
-        await db.batch(subStmts);
-      }
+      await db.batch(subStmts);
     }
   }
 
   const secRow = await db.prepare('SELECT COUNT(*) as cnt FROM homepage_sections').first<{ cnt: number }>();
-  if ((secRow?.cnt || 0) === 0) {
+  if (forceInsert || (secRow?.cnt || 0) === 0) {
     await db.batch([
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(
           'hero',
-          'مجسمات مصممة لتدوم وتخطف الأنظار',
-          'تشكيلة منتقاة من مجسمات الميكا المتحركة والوحوش السيبرانية والتصميمات البلاستيكية المصنوعة بعناية داخل استوديو 13PlayX.',
+          'مجسمات مصرية تريند تتكلم بصوتك',
+          'تشكيلة كوميدية فاخرة من أشهر الشخصيات المصرية التريند على قاعدة خشبية بسماعة مدمجة — هدية مختلفة تخطف الأنظار.',
           JSON.stringify({
-            imageUrl: '/src/assets/images/hero_collectibles_showcase_1795778960306.jpg',
-            primaryCtaLabel: 'تسوق الآن',
+            imageUrl: FIGURINE_IMAGES.tarabDiva,
+            primaryCtaLabel: 'تسوق المجسمات',
             primaryCtaLink: '/shop',
-            secondaryCtaLabel: 'استكشف المنتجات',
+            secondaryCtaLabel: 'الأكثر مبيعًا',
             secondaryCtaLink: '/shop?sort=best_selling',
-            kicker: 'إصدارات 13PlayX الخاصة',
+            kicker: '13PlayX Studio · إصدارات مصرية',
           }),
           1,
           1
         ),
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind(
-          'categories',
-          'تسوق حسب القسم',
-          'اختر من بين خطوط إنتاج متنوعة تشمل الميكا، الوحوش السيبرانية، والفينيل الفني.',
-          JSON.stringify({ maxItems: 4 }),
-          2,
-          1
-        ),
+        .bind('categories', 'تسوق حسب القسم', 'اختر من مجسمات الشخصيات المصرية أو ميداليات الأبطال الثلاثية الأبعاد.', JSON.stringify({ maxItems: 5 }), 2, 1),
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind('new_arrivals', 'وصل حديثًا', 'أحدث الإصدارات والنماذج المضافة إلى المتجر.', JSON.stringify({ maxItems: 4 }), 3, 1),
+        .bind('new_arrivals', 'وصل حديثًا', 'أحدث الشخصيات المصرية الكوميدية في المتجر.', JSON.stringify({ maxItems: 4 }), 3, 1),
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(
           'promo_banner',
-          'تصميم دقيق وجودة تليق بمقتنياتك',
+          'أضف صوتك أو إفيهك المفضل على أي مجسم',
           'استخدم كود PLAY10 عند إتمام الطلب للحصول على خصم 10% على أول طلب داخل مصر.',
           JSON.stringify({
-            imageUrl: '/src/assets/images/promo_workshop_banner_1795778963503.jpg',
+            imageUrl: FIGURINE_IMAGES.trendCreator,
             ctaLabel: 'تصفح العروض',
             ctaLink: '/shop?onSale=true',
-            badgeText: 'إصدار محدود',
+            badgeText: 'تجهيز خاص بالصوت',
+            promoCode: 'PLAY10',
           }),
           4,
           1
         ),
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind('best_sellers', 'الأكثر مبيعًا', 'المجسمات الأكثر طلبًا بين العملاء وهواة الاقتناء.', JSON.stringify({ maxItems: 4 }), 5, 1),
+        .bind('keychains_collection', 'ميداليات الأبطال 3D', 'باتمان، سبايدر مان، آيرون مان، ديدبول وهالك بخامة متينة وحلقة معدنية.', JSON.stringify({ maxItems: 5 }), 5, 1),
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
-        .bind('featured_products', 'إصدارات مختارة', 'أبرز القطع المميزة من تصميم وتنفيذ فريق 13PlayX.', JSON.stringify({ maxItems: 4 }), 6, 1),
+        .bind('best_sellers', 'الأكثر مبيعًا', 'المجسمات والميداليات الأكثر طلبًا وهدايا التريند حاليًا.', JSON.stringify({ maxItems: 4 }), 6, 1),
+      db
+        .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
+        .bind('featured_products', 'إصدارات مختارة', 'أبرز شخصيات استوديو 13PlayX بقاعدة صوتية خشبية.', JSON.stringify({ maxItems: 4 }), 7, 1),
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(
           'why_13playx',
           'لماذا تختار 13PlayX',
-          'نراجع كل مجسم بدقة قبل التغليف والشحن لضمان أفضل تجربة استلام.',
+          'نراجع كل مجسم وصوته بدقة قبل التغليف والشحن.',
           JSON.stringify({
             items: [
-              { title: 'تصميمات أصلية', description: 'مجسمات بتفاصيل حادة وتناسق واضح تضيف لمسة قوية لمكتبك.' },
-              { title: 'خامات متينة', description: 'بلاستيك ABS عالي الكثافة مع مفاصل قوية تحافظ على ثبات الوضعية.' },
-              { title: 'تغليف آمن للشحن', description: 'علب محمية بفوم داخلي تصل بأمان إلى جميع محافظات مصر.' },
-              { title: 'دعم وطلب مباشر', description: 'تواصل فوري عبر واتساب ودفع سهل عبر إنستاباي مع مراجعة سريعة.' },
+              { title: 'شخصيات مصرية تريند', description: 'تفاصيل كاريكاتير كوميدية وتلوين يدوي دقيق يخطف الضحكة.' },
+              { title: 'قاعدة خشبية بالصوت', description: 'سماعة مدمجة نقية بإفيهات جاهزة أو بتسجيلك الصوتي الخاص.' },
+              { title: 'تغليف هدايا آمن', description: 'علب محمية بفوم داخلي تصل بأمان لكل محافظات مصر.' },
+              { title: 'طلب مباشر وسهل', description: 'ديبوزيت 50% عبر إنستاباي أو تأكيد سريع عبر واتساب.' },
             ],
           }),
-          7,
+          8,
           1
         ),
       db
         .prepare('INSERT OR IGNORE INTO homepage_sections (section_key, title, subtitle, content_json, sort_order, is_visible) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(
           'newsletter',
-          'اشترك في تنبيهات الإصدارات',
-          'كن أول من يعرف عند توفر دفعات جديدة وإصدارات محدودة في المتجر.',
+          'اشترك في تنبيهات الإصدارات الجديدة',
+          'اعرف أول ما تنزل شخصيات وميداليات جديدة في المتجر.',
           JSON.stringify({ placeholder: 'اكتب بريدك الإلكتروني', buttonLabel: 'اشترك' }),
-          8,
+          9,
           1
         ),
     ]);
-  }
-
-  const cmsRow = await db.prepare('SELECT COUNT(*) as cnt FROM cms_pages').first<{ cnt: number }>();
-  if ((cmsRow?.cnt || 0) === 0) {
-    await db.batch([
-      db
-        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
-        .bind(
-          'about-us',
-          'عن 13PlayX',
-          'مجسمات وتصميمات بلاستيكية مصنوعة بعناية لهواة الألعاب والعرض المكتبي.',
-          `بدأت فكرة 13PlayX بهدف واضح وهو تقديم مجسمات ألعاب وقطع بلاستيكية متقنة تجمع بين قوة الخامة ونظافة التفاصيل وثبات المفاصل.\n\nكل نموذج يمر بمرحلة اختبار ومراجعة دقيقة لحركة المفاصل وتوازن القطع قبل تجهيزه للطلب.\n\nسواء كنت تبحث عن مجسمات ميكا بمقياس 1/12 أو مجسمات فوكسل لمكتب الألعاب، ستجد في 13PlayX قطعًا تمنح مساحتك طابعًا خاصًا.`,
-          '/src/assets/images/promo_workshop_banner_1795778963503.jpg'
-        ),
-      db
-        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
-        .bind(
-          'contact-us',
-          'تواصل معنا',
-          'دعم مباشر عبر واتساب والهاتف والبريد الإلكتروني.',
-          `هل لديك استفسار عن المقاسات أو حالة طلبك أو التوافر؟\n\nواتساب وهاتف: 01554941515\nالبريد الإلكتروني: support@13playx.com\nساعات العمل: من السبت إلى الخميس، من 10 صباحًا حتى 8 مساءً بتوقيت القاهرة.\n\nيرجى تجهيز رقم الطلب عند التواصل معنا حتى نتمكن من مساعدتك بأسرع وقت.`,
-          ''
-        ),
-      db
-        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
-        .bind(
-          'privacy-policy',
-          'سياسة الخصوصية',
-          'كيف نحافظ على سرية بياناتك ومعلومات طلباتك في 13PlayX.',
-          `نجمع في 13PlayX البيانات الضرورية فقط لتجهيز وتأكيد وتوصيل طلبك، مثل الاسم ورقم الهاتف وعنوان الشحن وصورة التحويل الاختيارية.\n\nلا نشارك أو نبيع بيانات العملاء لأي جهة خارجية، ويتم مراجعة صور تحويلات إنستاباي من قبل فريق الطلبات المختص فقط.`,
-          ''
-        ),
-      db
-        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
-        .bind(
-          'terms-conditions',
-          'الشروط والأحكام',
-          'القواعد المنظمة للطلبات وتأكيد الدفع والأسعار.',
-          `جميع الأسعار في متجر 13PlayX معروضة بالجنيه المصري. الطلبات المسجلة عبر إنستاباي تبقى في حالة انتظار تأكيد الدفع حتى تتم مطابقة التحويل من قبل الفريق.\n\nالمنتجات التي تحمل شارة نموذج تجريبي هي عينات أولية قابلة للتعديل من لوحة التحكم، ويتم تحديث المخزون تلقائيًا مع كل طلب مؤكد.`,
-          ''
-        ),
-      db
-        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
-        .bind(
-          'shipping-policy',
-          'سياسة الشحن والتوصيل',
-          'شحن سريع وتغليف محمي لجميع محافظات مصر.',
-          `يتم تجهيز وشحن الطلبات خلال 24 إلى 48 ساعة عمل بعد تأكيد التحويل أو مراجعة الطلب عبر واتساب.\n\nتتراوح مدة التوصيل بين 2 و4 أيام عمل للقاهرة والجيزة والإسكندرية والدلتا، ومن 3 إلى 5 أيام عمل لمحافظات الصعيد والبحر الأحمر. الطلبات التي تتجاوز 4,000 ج.م تحصل على شحن مجاني تلقائيًا.`,
-          ''
-        ),
-      db
-        .prepare('INSERT OR IGNORE INTO cms_pages (slug, title, subtitle, body_markdown, hero_image_url) VALUES (?, ?, ?, ?, ?)')
-        .bind(
-          'return-policy',
-          'سياسة الاستبدال والاسترجاع',
-          'فحص سهل واستبدال سريع في حال وجود أي تلف أثناء الشحن.',
-          `يرجى فحص الطرد عند الاستلام. في حال وصول أي مجسم بتلف ناتج عن الشحن أو نقص في الملحقات، تواصل معنا عبر واتساب (01554941515) خلال 48 ساعة مع صور واضحة ليتم استبدال القطعة أو رد المبلغ فورًا.\n\nيشترط للاسترجاع أن يكون المنتج غير مستخدم وفي عبوته الأصلية.`,
-          ''
-        ),
-    ]);
-  }
-
-  const couponRow = await db.prepare('SELECT COUNT(*) as cnt FROM coupons').first<{ cnt: number }>();
-  if ((couponRow?.cnt || 0) === 0) {
-    await db
-      .prepare('INSERT OR IGNORE INTO coupons (code, discount_type, discount_value, min_order_amount, max_uses, is_active) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind('PLAY10', 'percentage', 10, 1000, 100, 1)
-      .run();
   }
 }

@@ -204,12 +204,12 @@ export function ProductDetailPage({ slug }: { slug: string }) {
       <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start">
         {/* Left Gallery */}
         <div className="lg:col-span-7 space-y-3 lg:sticky lg:top-24">
-          <div className="relative aspect-[4/3] rounded-2xl bg-zinc-100 border border-zinc-200/90 overflow-hidden group">
+          <div className="relative aspect-square sm:aspect-[5/4] rounded-2xl bg-[#edf0f4] border border-zinc-200/90 overflow-hidden group">
             <button
               type="button"
               onClick={() => setZoomOpen(true)}
               aria-label="Zoom image"
-              className="w-full h-full block cursor-zoom-in"
+              className="w-full h-full block cursor-zoom-in p-3 sm:p-5"
             >
               <ResilientImage
                 src={activeImage}
@@ -217,7 +217,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 loading="eager"
                 fetchPriority="high"
                 decoding="sync"
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </button>
             <button
@@ -237,11 +237,11 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                   key={idx}
                   type="button"
                   onClick={() => setActiveImage(imgUrl)}
-                  className={`w-20 sm:w-24 aspect-[4/3] shrink-0 rounded-xl overflow-hidden border-2 transition-studio cursor-pointer bg-zinc-100 ${
+                  className={`w-20 sm:w-24 aspect-square shrink-0 rounded-xl overflow-hidden border-2 transition-studio cursor-pointer bg-[#edf0f4] p-1 ${
                     activeImage === imgUrl ? 'border-zinc-950 ring-2 ring-zinc-950/15' : 'border-transparent hover:border-zinc-300'
                   }`}
                 >
-                  <ResilientImage src={imgUrl} alt={`${localizedProduct.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                  <ResilientImage src={imgUrl} alt={`${localizedProduct.name} ${idx + 1}`} className="w-full h-full object-contain" />
                 </button>
               ))}
             </div>

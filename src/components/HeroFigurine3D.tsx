@@ -1,679 +1,710 @@
-import React, { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  ArrowRight,
+  Maximize2,
+  Pause,
+  Play,
+  RotateCcw,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 
-interface HeroFigurine3DProps {
+export interface HeroFigurine3DProps {
   imageSrc: string;
   alt: string;
-  ariaLabel: string;
-  onActivate: () => void;
+  ariaLabel?: string;
+  lang?: 'ar' | 'en';
+  onActivate?: () => void;
 }
 
-const _dummyObj = new THREE.Object3D();
-const _moteColor = new THREE.Color();
+type ModalPresetId = 'full' | 'right' | 'left' | 'face' | 'details' | 'base';
 
-function detectSoftwareWebGL(): boolean {
-  try {
-    const probeCanvas = document.createElement('canvas');
-    const gl = probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl');
-    if (!gl) return true;
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-    const gpu = String(gl.getParameter(param) || '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-  } catch {
-    return true;
-  }
+interface ModalPreset {
+  id: ModalPresetId;
+  labelAr: string;
+  labelEn: string;
+  scale: number;
+  tx: number; // percent shift before scale (positive moves image right)
+  ty: number; // percent shift before scale (positive moves image down)
+  rotY: number; // degrees
+  rotX: number; // degrees
 }
 
-function buildSculptDepthMaps(img: HTMLImageElement): {
-  displacementMap: THREE.DataTexture;
-  normalMap: THREE.DataTexture;
-} {
-  const w = 192;
-  const h = 288;
-  const offscreen = document.createElement('canvas');
-  offscreen.width = w;
-  offscreen.height = h;
-  const ctx = offscreen.getContext('2d');
-  if (!ctx) {
-    const fallback = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
-    fallback.needsUpdate = true;
-    return { displacementMap: fallback, normalMap: fallback };
-  }
-
-  ctx.clearRect(0, 0, w, h);
-  ctx.drawImage(img, 0, 0, w, h);
-  const pixels = ctx.getImageData(0, 0, w, h).data;
-
-  const total = w * h;
-  const dist = new Float32Array(total);
-  const lum = new Float32Array(total);
-  const INF = 1e6;
-
-  for (let i = 0; i < total; i++) {
-    const idx = i * 4;
-    const a = pixels[idx + 3];
-    dist[i] = a > 28 ? INF : 0;
-    lum[i] = (0.299 * pixels[idx] + 0.587 * pixels[idx + 1] + 0.114 * pixels[idx + 2]) / 255;
-  }
-
-  // Two-pass Chamfer 3-4 distance transform for smooth volumetric silhouette inflation
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      let d = dist[i];
-      if (d === 0) continue;
-      if (x > 0) d = Math.min(d, dist[i - 1] + 1);
-      if (y > 0) d = Math.min(d, dist[i - w] + 1);
-      if (x > 0 && y > 0) d = Math.min(d, dist[i - w - 1] + 1.414);
-      if (x < w - 1 && y > 0) d = Math.min(d, dist[i - w + 1] + 1.414);
-      dist[i] = d;
-    }
-  }
-  for (let y = h - 1; y >= 0; y--) {
-    for (let x = w - 1; x >= 0; x--) {
-      const i = y * w + x;
-      let d = dist[i];
-      if (d === 0) continue;
-      if (x < w - 1) d = Math.min(d, dist[i + 1] + 1);
-      if (y < h - 1) d = Math.min(d, dist[i + w] + 1);
-      if (x < w - 1 && y < h - 1) d = Math.min(d, dist[i + w + 1] + 1.414);
-      if (x > 0 && y < h - 1) d = Math.min(d, dist[i + w - 1] + 1.414);
-      dist[i] = d;
-    }
-  }
-
-  // Convert distance to semi-spherical sculptural height + subtle local relief
-  const height = new Float32Array(total);
-  const maxRadius = 32;
-  for (let y = 0; y < h; y++) {
-    const vBottomBoost = y > h * 0.78 ? 1.16 : 1.0; // cylindrical speaker base volume
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (dist[i] <= 0) {
-        height[i] = 0;
-        continue;
-      }
-      const t = Math.min(1, dist[i] / maxRadius);
-      const spherical = Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t)));
-      const microRelief = (lum[i] - 0.45) * 0.075;
-      height[i] = Math.max(0, Math.min(1.15, spherical * vBottomBoost + microRelief));
-    }
-  }
-
-  // Smooth 3x3 box pass twice so displaced mesh & normals are silky smooth
-  const smoothed = new Float32Array(total);
-  for (let pass = 0; pass < 2; pass++) {
-    const src = pass === 0 ? height : smoothed;
-    const dst = pass === 0 ? smoothed : height;
-    for (let y = 1; y < h - 1; y++) {
-      for (let x = 1; x < w - 1; x++) {
-        const i = y * w + x;
-        if (dist[i] <= 0) {
-          dst[i] = 0;
-          continue;
-        }
-        dst[i] =
-          (src[i - w - 1] +
-            src[i - w] +
-            src[i - w + 1] +
-            src[i - 1] +
-            src[i] * 2 +
-            src[i + 1] +
-            src[i + w - 1] +
-            src[i + w] +
-            src[i + w + 1]) /
-          10;
-      }
-    }
-  }
-
-  const dispBytes = new Uint8Array(total * 4);
-  const normBytes = new Uint8Array(total * 4);
-  const normalStrength = 4.2;
-
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      const idx = i * 4;
-      const val = Math.round(Math.min(1, height[i]) * 255);
-      dispBytes[idx] = val;
-      dispBytes[idx + 1] = val;
-      dispBytes[idx + 2] = val;
-      dispBytes[idx + 3] = 255;
-
-      const xL = x > 0 ? height[i - 1] : height[i];
-      const xR = x < w - 1 ? height[i + 1] : height[i];
-      const yU = y > 0 ? height[i - w] : height[i];
-      const yD = y < h - 1 ? height[i + w] : height[i];
-
-      let nx = (xL - xR) * normalStrength;
-      let ny = (yD - yU) * normalStrength;
-      let nz = 1.0;
-      const len = Math.hypot(nx, ny, nz) || 1;
-      nx /= len;
-      ny /= len;
-      nz /= len;
-
-      normBytes[idx] = Math.round((nx * 0.5 + 0.5) * 255);
-      normBytes[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
-      normBytes[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
-      normBytes[idx + 3] = 255;
-    }
-  }
-
-  const displacementMap = new THREE.DataTexture(dispBytes, w, h, THREE.RGBAFormat);
-  displacementMap.flipY = true;
-  displacementMap.minFilter = THREE.LinearFilter;
-  displacementMap.magFilter = THREE.LinearFilter;
-  displacementMap.needsUpdate = true;
-
-  const normalMap = new THREE.DataTexture(normBytes, w, h, THREE.RGBAFormat);
-  normalMap.flipY = true;
-  normalMap.minFilter = THREE.LinearFilter;
-  normalMap.magFilter = THREE.LinearFilter;
-  normalMap.needsUpdate = true;
-
-  return { displacementMap, normalMap };
-}
-
-function createContactShadowTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  if (ctx) {
-    const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 126);
-    grad.addColorStop(0, 'rgba(0, 0, 0, 0.85)');
-    grad.addColorStop(0.45, 'rgba(168, 240, 0, 0.14)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-export function HeroFigurine3D({ imageSrc, alt, ariaLabel, onActivate }: HeroFigurine3DProps) {
-  const mountRef = useRef<HTMLDivElement | null>(null);
-  const onActivateRef = useRef(onActivate);
-  onActivateRef.current = onActivate;
-
-  const [webglReady, setWebglReady] = useState(false);
-  const [webglFailed, setWebglFailed] = useState(false);
-
-  const interactionRef = useRef({
-    targetYaw: 0,
-    targetPitch: 0,
-    hovering: false,
-    dragging: false,
-    dragStartX: 0,
-    dragStartY: 0,
-    dragStartYaw: 0,
-    dragStartPitch: 0,
-    movedDist: 0,
-  });
-
-  useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    let renderer: THREE.WebGLRenderer;
-    let isSoftwareGl = false;
-
-    try {
-      isSoftwareGl = detectSoftwareWebGL();
-      renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        alpha: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      setWebglFailed(true);
-      return;
-    }
-
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.9;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setClearColor(0x000000, 0);
-
-    const initWidth = Math.max(120, container.clientWidth);
-    const initHeight = Math.max(160, container.clientHeight);
-    renderer.setSize(initWidth, initHeight, false);
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    renderer.domElement.style.display = 'block';
-    container.appendChild(renderer.domElement);
-
-    const scene = new THREE.Scene();
-
-    // Zero-dependency procedural studio environment map (used subtly on metallic pedestal)
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const roomEnv = new RoomEnvironment();
-    const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
-    scene.environment = envTarget.texture;
-    roomEnv.dispose();
-    pmremGenerator.dispose();
-
-    const camera = new THREE.PerspectiveCamera(34, initWidth / initHeight, 0.1, 30);
-    camera.position.set(0, 0.04, 5.75);
-    camera.lookAt(0, -0.06, 0);
-
-    // Calibrated Studio Lighting Rig (prevents blown-out white highlights)
-    const hemiLight = new THREE.HemisphereLight(0xeef2ff, 0x18181b, 0.42);
-    scene.add(hemiLight);
-
-    const keyLight = new THREE.DirectionalLight(0xfff6ea, 0.65);
-    keyLight.position.set(2.8, 3.2, 4.2);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.PointLight(0xa8f000, 1.35, 10, 1.6);
-    rimLight.position.set(-2.4, 1.1, -2.1);
-    scene.add(rimLight);
-
-    // Master showcase group
-    const showcaseGroup = new THREE.Group();
-    showcaseGroup.position.set(0, 0.06, 0);
-    scene.add(showcaseGroup);
-
-    // Composite 3D Studio Turntable Pedestal Group
-    const pedestalGroup = new THREE.Group();
-    pedestalGroup.position.set(0, -1.48, -0.02);
-    showcaseGroup.add(pedestalGroup);
-
-    const disposables: Array<{ dispose: () => void }> = [envTarget];
-
-    const baseGeo = new THREE.CylinderGeometry(1.06, 1.16, 0.14, 48);
-    const baseMat = new THREE.MeshStandardMaterial({
-      color: 0x16161a,
-      metalness: 0.88,
-      roughness: 0.26,
-    });
-    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
-    baseMesh.position.y = -0.07;
-    pedestalGroup.add(baseMesh);
-    disposables.push(baseGeo, baseMat);
-
-    const deckGeo = new THREE.CylinderGeometry(0.95, 0.98, 0.04, 48);
-    const deckMat = new THREE.MeshStandardMaterial({
-      color: 0x24242b,
-      metalness: 0.72,
-      roughness: 0.34,
-    });
-    const deckMesh = new THREE.Mesh(deckGeo, deckMat);
-    deckMesh.position.y = 0.01;
-    pedestalGroup.add(deckMesh);
-    disposables.push(deckGeo, deckMat);
-
-    const neonRingGeo = new THREE.TorusGeometry(0.99, 0.018, 16, 64);
-    const neonRingMat = new THREE.MeshStandardMaterial({
-      color: 0xa8f000,
-      emissive: 0xa8f000,
-      emissiveIntensity: 1.6,
-      roughness: 0.2,
-      metalness: 0.3,
-    });
-    const neonRingMesh = new THREE.Mesh(neonRingGeo, neonRingMat);
-    neonRingMesh.rotation.x = Math.PI / 2;
-    neonRingMesh.position.y = 0.012;
-    pedestalGroup.add(neonRingMesh);
-    disposables.push(neonRingGeo, neonRingMat);
-
-    // Rotating precision turntable ticks via InstancedMesh
-    const tickCount = 36;
-    const tickGeo = new THREE.BoxGeometry(0.018, 0.012, 0.065);
-    const tickMat = new THREE.MeshStandardMaterial({
-      color: 0xa8f000,
-      emissive: 0xa8f000,
-      emissiveIntensity: 0.65,
-      metalness: 0.6,
-      roughness: 0.3,
-    });
-    const tickInstanced = new THREE.InstancedMesh(tickGeo, tickMat, tickCount);
-    for (let i = 0; i < tickCount; i++) {
-      const ang = (i / tickCount) * Math.PI * 2;
-      const r = 1.07;
-      _dummyObj.position.set(Math.cos(ang) * r, 0.008, Math.sin(ang) * r);
-      _dummyObj.rotation.set(0, -ang, 0);
-      _dummyObj.scale.set(1, 1, i % 3 === 0 ? 1.55 : 0.85);
-      _dummyObj.updateMatrix();
-      tickInstanced.setMatrixAt(i, _dummyObj.matrix);
-    }
-    tickInstanced.instanceMatrix.needsUpdate = true;
-    tickInstanced.computeBoundingSphere();
-    pedestalGroup.add(tickInstanced);
-    disposables.push(tickGeo, tickMat);
-
-    // Contact shadow plane grounding the pedestal
-    const shadowTex = createContactShadowTexture();
-    const shadowGeo = new THREE.PlaneGeometry(2.9, 2.9);
-    const shadowMat = new THREE.MeshBasicMaterial({
-      map: shadowTex,
-      transparent: true,
-      depthWrite: false,
-      opacity: 0.72,
-    });
-    const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
-    shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = -0.145;
-    pedestalGroup.add(shadowPlane);
-    disposables.push(shadowTex, shadowGeo, shadowMat);
-
-    // Subtle perimeter 3D studio dust motes (kept outside central silhouette)
-    const moteCount = 16;
-    const moteGeo = new THREE.SphereGeometry(0.018, 8, 8);
-    const moteMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      transparent: true,
-      opacity: 0.42,
-    });
-    const motes = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
-    const moteSeeds = Array.from({ length: moteCount }, (_, i) => ({
-      angle: (i / moteCount) * Math.PI * 2,
-      radius: 1.28 + (i % 4) * 0.16,
-      yOffset: -1.1 + ((i * 0.42) % 2.3),
-      speed: (i % 2 === 0 ? 1 : -1) * (0.2 + (i % 4) * 0.06),
-      scale: 0.5 + (i % 3) * 0.25,
-    }));
-    moteSeeds.forEach((s, i) => {
-      _moteColor.setHex(i % 3 === 0 ? 0xa8f000 : 0xffe4b5);
-      motes.setColorAt(i, _moteColor);
-    });
-    if (motes.instanceColor) motes.instanceColor.needsUpdate = true;
-    motes.frustumCulled = false;
-    showcaseGroup.add(motes);
-    disposables.push(moteGeo, moteMat);
-
-    // Load figurine image & construct 3D volumetric displacement mesh
-    let cancelled = false;
-    let sculptMesh: THREE.Mesh | null = null;
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = imageSrc;
-    img.onload = () => {
-      if (cancelled) return;
-      const colorTex = new THREE.Texture(img);
-      colorTex.colorSpace = THREE.SRGBColorSpace;
-      colorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      colorTex.needsUpdate = true;
-
-      const { displacementMap, normalMap } = buildSculptDepthMaps(img);
-
-      // 84x126 mesh keeps silhouette edges crisp while giving silky volumetric extrusion
-      const sculptGeo = new THREE.PlaneGeometry(1.92, 2.88, 84, 126);
-      const sculptMat = new THREE.MeshStandardMaterial({
-        color: 0xd4d4d8,
-        map: colorTex,
-        emissiveMap: colorTex,
-        emissive: new THREE.Color(0xffffff),
-        emissiveIntensity: 0.42,
-        alphaTest: 0.16,
-        transparent: true,
-        displacementMap,
-        displacementScale: 0.34,
-        displacementBias: -0.02,
-        normalMap,
-        normalScale: new THREE.Vector2(0.85, 0.85),
-        roughness: 0.82,
-        metalness: 0.02,
-        envMapIntensity: 0.18,
-        side: THREE.DoubleSide,
-      });
-
-      sculptMesh = new THREE.Mesh(sculptGeo, sculptMat);
-      sculptMesh.position.set(0, -0.02, -0.02);
-      showcaseGroup.add(sculptMesh);
-      disposables.push(colorTex, displacementMap, normalMap, sculptGeo, sculptMat);
-
-      if (!isSoftwareGl) {
-        try {
-          renderer.compile(scene, camera);
-        } catch {
-          // Ignore compile prewarm failures on constrained GPUs
-        }
-      }
-      setWebglReady(true);
-    };
-    img.onerror = () => {
-      if (!cancelled) setWebglFailed(true);
-    };
-
-    // Context loss & restoration listeners
-    const onContextLost = (e: Event) => {
-      e.preventDefault();
-      setWebglReady(false);
-    };
-    const onContextRestored = () => {
-      setWebglReady(true);
-    };
-    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
-    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
-
-    // ResizeObserver keeps canvas razor-sharp across mobile/tablet/desktop breakpoints
-    const resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-      const w = Math.max(100, entry.contentRect.width);
-      const h = Math.max(140, entry.contentRect.height);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
-    });
-    resizeObserver.observe(container);
-
-    // Animation loop with software-WebGL pacing & zero GC
-    let frameId = 0;
-    let lastTime = performance.now();
-    let elapsed = 0;
-    let currentYaw = 0;
-    let currentPitch = 0;
-
-    function afterDraw(cb: () => void) {
-      const gl = renderer.getContext() as WebGL2RenderingContext;
-      if (!gl || typeof gl.fenceSync !== 'function') {
-        frameId = window.setTimeout(cb, 80);
-        return;
-      }
-      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-      gl.flush();
-      const poll = () => {
-        if (cancelled) return;
-        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
-        if (state === gl.UNSIGNALED) {
-          frameId = window.setTimeout(poll, 5);
-        } else {
-          if (sync) gl.deleteSync(sync);
-          frameId = window.setTimeout(cb, 80);
-        }
-      };
-      frameId = window.setTimeout(poll, 5);
-    }
-
-    function tick(now: number) {
-      if (cancelled) return;
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-      lastTime = now;
-      elapsed += prefersReducedMotion ? 0 : dt;
-
-      const inter = interactionRef.current;
-      // Smooth continuous showcase turntable sway even before touch/mouse input
-      const autoYaw = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.85) * 0.24;
-      const autoPitch = prefersReducedMotion ? 0 : Math.cos(elapsed * 0.65) * 0.05;
-
-      const desiredYaw =
-        inter.hovering || inter.dragging ? inter.targetYaw : autoYaw;
-      const desiredPitch =
-        inter.hovering || inter.dragging ? inter.targetPitch : autoPitch;
-
-      currentYaw = THREE.MathUtils.damp(currentYaw, desiredYaw, 6, dt);
-      currentPitch = THREE.MathUtils.damp(currentPitch, desiredPitch, 6, dt);
-
-      showcaseGroup.rotation.y = currentYaw;
-      showcaseGroup.rotation.x = currentPitch;
-      if (sculptMesh && !prefersReducedMotion) {
-        sculptMesh.position.y = -0.02 + Math.sin(elapsed * 1.4) * 0.028;
-      }
-
-      // Rotate studio turntable ticks & sweep key light gently for volumetric sheen
-      tickInstanced.rotation.y = elapsed * 0.22;
-      keyLight.position.x = 2.6 + Math.sin(elapsed * 0.7) * 0.9;
-      rimLight.position.x = -2.2 + Math.cos(elapsed * 0.6) * 0.7;
-
-      // Update orbiting 3D motes
-      for (let i = 0; i < moteCount; i++) {
-        const s = moteSeeds[i];
-        const a = s.angle + elapsed * s.speed;
-        _dummyObj.position.set(
-          Math.cos(a) * s.radius,
-          s.yOffset + Math.sin(elapsed * 1.1 + i) * 0.08,
-          Math.sin(a) * s.radius * 0.68
-        );
-        _dummyObj.rotation.set(0, 0, 0);
-        const pulse = s.scale * (0.8 + 0.25 * Math.sin(elapsed * 2.2 + i));
-        _dummyObj.scale.setScalar(pulse);
-        _dummyObj.updateMatrix();
-        motes.setMatrixAt(i, _dummyObj.matrix);
-      }
-      motes.instanceMatrix.needsUpdate = true;
-
-      renderer.render(scene, camera);
-
-      if (isSoftwareGl) {
-        afterDraw(() => tick(performance.now()));
-      } else {
-        frameId = requestAnimationFrame(tick);
-      }
-    }
-
-    frameId = requestAnimationFrame(tick);
-
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
-      resizeObserver.disconnect();
-      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
-      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
-      disposables.forEach((d) => {
-        try {
-          d.dispose();
-        } catch {
-          // Ignore double-dispose
-        }
-      });
-      renderer.dispose();
-      if (renderer.domElement.parentNode === container) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, [imageSrc]);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const inter = interactionRef.current;
-    inter.dragging = true;
-    inter.dragStartX = e.clientX;
-    inter.dragStartY = e.clientY;
-    inter.dragStartYaw = inter.targetYaw;
-    inter.dragStartPitch = inter.targetPitch;
-    inter.movedDist = 0;
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const inter = interactionRef.current;
-    if (e.pointerType === 'mouse' && !inter.dragging) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      inter.hovering = true;
-      inter.targetYaw = THREE.MathUtils.clamp(nx * 0.72, -0.38, 0.38);
-      inter.targetPitch = THREE.MathUtils.clamp(ny * 0.26, -0.14, 0.14);
-      return;
-    }
-
-    if (inter.dragging) {
-      const dx = e.clientX - inter.dragStartX;
-      const dy = e.clientY - inter.dragStartY;
-      inter.movedDist = Math.hypot(dx, dy);
-      inter.targetYaw = THREE.MathUtils.clamp(inter.dragStartYaw + dx * 0.0045, -0.4, 0.4);
-      inter.targetPitch = THREE.MathUtils.clamp(inter.dragStartPitch + dy * 0.0022, -0.15, 0.15);
-    }
-  };
-
-  const handlePointerUp = () => {
-    interactionRef.current.dragging = false;
-  };
-
-  const handlePointerLeave = () => {
-    const inter = interactionRef.current;
-    inter.hovering = false;
-    inter.dragging = false;
-    inter.targetYaw = 0;
-    inter.targetPitch = 0;
-  };
-
+const MODAL_PRESETS: ModalPreset[] = [
+  { id: 'full', labelAr: 'كامل', labelEn: 'Full', scale: 1, tx: 0, ty: 0, rotY: 0, rotX: 0 },
+  { id: 'right', labelAr: 'يمين', labelEn: 'Right', scale: 1.06, tx: 0, ty: 0, rotY: 16, rotX: 2 },
+  { id: 'left', labelAr: 'يسار', labelEn: 'Left', scale: 1.06, tx: 0, ty: 0, rotY: -16, rotX: 2 },
+  { id: 'face', labelAr: 'الوجه', labelEn: 'Face', scale: 2.35, tx: 1, ty: 32, rotY: 0, rotX: 0 },
+  { id: 'details', labelAr: 'التطريز', labelEn: 'Details', scale: 2.15, tx: 2, ty: 6, rotY: 0, rotX: 0 },
+  { id: 'base', labelAr: 'السماعة', labelEn: 'Speaker', scale: 2.3, tx: 0, ty: -36, rotY: 0, rotX: 0 },
+];
+
+const TICK_ANGLES = Array.from({ length: 36 }, (_, i) => i * 10);
+
+/**
+ * Precision 3D metallic obsidian collector's turntable plinth positioned flush
+ * directly beneath the figurine's authentic honey-oak speaker base.
+ */
+function CollectorTurntableBase({ spinning }: { spinning: boolean }) {
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-label={ariaLabel}
-      onClick={() => {
-        if (interactionRef.current.movedDist < 7) {
-          onActivateRef.current();
-        }
-        interactionRef.current.movedDist = 0;
+      className="pointer-events-none select-none absolute left-[49.6%] bottom-[4.4%] w-[80%] aspect-square z-0"
+      aria-hidden="true"
+      style={{
+        transform: 'translate(-50%, 50%) scaleY(0.25) translateZ(0px)',
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onActivateRef.current();
-        }
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerLeave={handlePointerLeave}
-      style={{ touchAction: 'pan-y' }}
-      className="relative w-full h-full cursor-grab active:cursor-grabbing select-none focus-visible:outline-white rounded-2xl"
     >
-      {/* Crisp studio fallback visible instantly until WebGL frame compiles (or if WebGL unavailable) */}
+      {/* Diffused floor contact shadow & subtle brand accent aura */}
       <div
-        aria-hidden={webglReady}
-        className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 pointer-events-none ${
-          webglReady && !webglFailed ? 'opacity-0' : 'opacity-100'
-        }`}
-      >
-        <img
-          src={imageSrc}
-          alt={alt}
-          decoding="async"
-          fetchPriority="high"
-          className="hero-3d-float max-h-[94%] w-auto object-contain"
-          style={{
-            filter: 'drop-shadow(0 24px 24px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 20px rgba(168, 240, 0, 0.14))',
-          }}
-        />
-      </div>
+        className="absolute inset-[-22%] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(0,0,0,0.92) 32%, rgba(168,240,0,0.16) 58%, rgba(0,0,0,0) 76%)',
+        }}
+      />
 
-      {/* Dedicated isolated WebGL mount container */}
-      {!webglFailed && (
-        <div
-          ref={mountRef}
-          className={`relative w-full h-full transition-opacity duration-300 ${
-            webglReady ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      )}
+      {/* Lower beveled dark metallic cylinder skirt for physical plinth thickness */}
+      <div
+        className="absolute inset-[3%] rounded-full"
+        style={{
+          transform: 'translateY(11%)',
+          background: 'linear-gradient(180deg, #1f1f26 0%, #09090c 100%)',
+          boxShadow:
+            '0 22px 44px rgba(0,0,0,0.95), inset 0 -4px 10px rgba(255,255,255,0.06)',
+        }}
+      />
+
+      {/* Machined obsidian upper turntable deck */}
+      <div
+        className="absolute inset-[4%] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle at 46% 36%, #2a2a32 0%, #15151a 52%, #0a0a0d 100%)',
+          boxShadow:
+            'inset 0 4px 14px rgba(255,255,255,0.14), inset 0 -6px 18px rgba(0,0,0,0.92), 0 0 0 2.5px rgba(168,240,0,0.68), 0 0 26px rgba(168,240,0,0.24)',
+        }}
+      />
+
+      {/* Inner brushed ring hairline */}
+      <div className="absolute inset-[13%] rounded-full border-2 border-white/10" />
+
+      {/* Continuously rotating 36-degree studio compass ticks along elliptical perspective */}
+      <svg
+        viewBox="0 0 200 200"
+        className={`absolute inset-[-1%] w-[102%] h-[102%] ${spinning ? 'hero-turntable-spin' : ''}`}
+      >
+        {TICK_ANGLES.map((deg) => {
+          const major = deg % 30 === 0;
+          return (
+            <line
+              key={deg}
+              x1="100"
+              y1={major ? '2' : '5'}
+              x2="100"
+              y2={major ? '12' : '10'}
+              stroke={major ? '#a8f000' : 'rgba(168,240,0,0.48)'}
+              strokeWidth={major ? '2.4' : '1.4'}
+              strokeLinecap="round"
+              transform={`rotate(${deg} 100 100)`}
+            />
+          );
+        })}
+      </svg>
+
+      {/* Deep ambient-occlusion shadow directly beneath the honey-oak speaker rubber ring */}
+      <div
+        className="absolute inset-[15%] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(0,0,0,0.96) 52%, rgba(0,0,0,0.58) 76%, rgba(0,0,0,0) 100%)',
+        }}
+      />
     </div>
   );
 }
 
-export default HeroFigurine3D;
+export default function HeroFigurine3D({
+  imageSrc,
+  alt,
+  ariaLabel,
+  lang = 'ar',
+  onActivate,
+}: HeroFigurine3DProps) {
+  const isAr = lang === 'ar';
+
+  // Hero stage interactive refs (direct DOM mutation inside rAF for silky 60fps with zero React re-renders)
+  const stageAreaRef = useRef<HTMLDivElement | null>(null);
+  const rigRef = useRef<HTMLDivElement | null>(null);
+  const sheenRef = useRef<HTMLDivElement | null>(null);
+  const figImgRef = useRef<HTMLImageElement | null>(null);
+
+  const [autoMotion, setAutoMotion] = useState(true);
+  const autoMotionRef = useRef(true);
+  useEffect(() => {
+    autoMotionRef.current = autoMotion;
+  }, [autoMotion]);
+
+  const pointerStateRef = useRef({
+    active: false,
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    baseRotY: 0,
+    baseRotX: 0,
+    targetRotY: 0,
+    targetRotX: 0,
+    currentRotY: -4,
+    currentRotX: 1.5,
+  });
+
+  // Fullscreen HD Studio Inspector modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [activePreset, setActivePreset] = useState<ModalPresetId | null>('full');
+  const [view, setView] = useState({ scale: 1, tx: 0, ty: 0, rotY: 0, rotX: 0 });
+  const [modalDragging, setModalDragging] = useState(false);
+  const modalDragRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    startTx: 0,
+    startTy: 0,
+    startRotY: 0,
+    startRotX: 0,
+  });
+  const modalBoxRef = useRef<HTMLDivElement | null>(null);
+
+  // Smooth spring-damped 3D motion loop for the hero showcase
+  useEffect(() => {
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let visible = true;
+
+    const area = stageAreaRef.current;
+    const io = area
+      ? new IntersectionObserver(
+          (entries) => {
+            visible = entries[0]?.isIntersecting ?? true;
+          },
+          { threshold: 0.02 }
+        )
+      : null;
+    if (area && io) io.observe(area);
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (visible && !document.hidden && !modalOpen) {
+        const st = pointerStateRef.current;
+        if (!st.active && !st.dragging) {
+          if (autoMotionRef.current && !reducedMotion) {
+            const t = now * 0.00072;
+            st.targetRotY = Math.sin(t) * 10.5;
+            st.targetRotX = Math.cos(t * 0.85) * 2.4 + 1.2;
+          } else {
+            st.targetRotY = 0;
+            st.targetRotX = 0;
+          }
+        }
+
+        const ease = 1 - Math.exp(-dt * (st.dragging ? 16 : 6.5));
+        st.currentRotY += (st.targetRotY - st.currentRotY) * ease;
+        st.currentRotX += (st.targetRotX - st.currentRotX) * ease;
+
+        const rig = rigRef.current;
+        if (rig) {
+          rig.style.transform = `rotateX(${st.currentRotX.toFixed(2)}deg) rotateY(${st.currentRotY.toFixed(2)}deg)`;
+        }
+
+        // Physical cast shadow shifts smoothly opposite to 3D tilt angle
+        const imgEl = figImgRef.current;
+        if (imgEl) {
+          const sx = (-st.currentRotY * 0.85).toFixed(1);
+          const sy = (18 + st.currentRotX * 0.7).toFixed(1);
+          imgEl.style.filter = `drop-shadow(${sx}px ${sy}px 22px rgba(0, 0, 0, 0.82)) drop-shadow(0 -2px 10px rgba(255, 238, 212, 0.14)) contrast(1.015) saturate(1.025)`;
+        }
+
+        // Delicate silhouette-masked satin studio sheen (ultra-low opacity, never burns out whites)
+        const sheen = sheenRef.current;
+        if (sheen) {
+          const pos = (50 + st.currentRotY * 2.4).toFixed(1);
+          const opacity = Math.min(
+            0.12,
+            0.03 + (Math.abs(st.currentRotY) / 20) * 0.08
+          ).toFixed(3);
+          sheen.style.background = `linear-gradient(${108 + st.currentRotY * 1.1}deg, transparent ${Math.max(0, Number(pos) - 24)}%, rgba(255,248,232,0.55) ${pos}%, transparent ${Math.min(100, Number(pos) + 24)}%)`;
+          sheen.style.opacity = opacity;
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      io?.disconnect();
+    };
+  }, [modalOpen]);
+
+  const handleHeroPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const area = stageAreaRef.current;
+    if (!area) return;
+    const st = pointerStateRef.current;
+
+    if (st.dragging) {
+      const dx = e.clientX - st.startX;
+      const dy = e.clientY - st.startY;
+      st.targetRotY = Math.max(-20, Math.min(20, st.baseRotY + dx * 0.22));
+      st.targetRotX = Math.max(-9, Math.min(9, st.baseRotX - dy * 0.14));
+      return;
+    }
+
+    if (e.pointerType === 'mouse') {
+      const rect = area.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+      st.active = true;
+      st.targetRotY = Math.max(-16, Math.min(16, nx * 16));
+      st.targetRotX = Math.max(-7, Math.min(7, -ny * 7));
+    }
+  }, []);
+
+  const handleHeroPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const st = pointerStateRef.current;
+    st.dragging = true;
+    st.active = true;
+    st.startX = e.clientX;
+    st.startY = e.clientY;
+    st.baseRotY = st.currentRotY;
+    st.baseRotX = st.currentRotX;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  }, []);
+
+  const handleHeroPointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const st = pointerStateRef.current;
+    st.dragging = false;
+    if (e.pointerType !== 'mouse') {
+      st.active = false;
+    }
+  }, []);
+
+  const handleHeroPointerLeave = useCallback(() => {
+    const st = pointerStateRef.current;
+    st.dragging = false;
+    st.active = false;
+  }, []);
+
+  // Modal actions
+  const openModal = useCallback(() => {
+    setActivePreset('full');
+    setView({ scale: 1, tx: 0, ty: 0, rotY: 0, rotX: 0 });
+    setModalOpen(true);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setModalOpen(false);
+    setModalDragging(false);
+    modalDragRef.current.active = false;
+  }, []);
+
+  const applyPreset = useCallback((preset: ModalPreset) => {
+    setActivePreset(preset.id);
+    setView({
+      scale: preset.scale,
+      tx: preset.tx,
+      ty: preset.ty,
+      rotY: preset.rotY,
+      rotX: preset.rotX,
+    });
+  }, []);
+
+  const adjustZoom = useCallback((delta: number) => {
+    setActivePreset(null);
+    setView((prev) => {
+      const nextScale = Math.max(1, Math.min(2.8, Number((prev.scale + delta).toFixed(2))));
+      if (nextScale <= 1.02) {
+        return { scale: 1, tx: 0, ty: 0, rotY: prev.rotY, rotX: prev.rotX };
+      }
+      const maxPan = ((nextScale - 1) / nextScale) * 48;
+      return {
+        ...prev,
+        scale: nextScale,
+        tx: Math.max(-maxPan, Math.min(maxPan, prev.tx)),
+        ty: Math.max(-maxPan, Math.min(maxPan, prev.ty)),
+      };
+    });
+  }, []);
+
+  const handleModalWheel = useCallback(
+    (e: React.WheelEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      adjustZoom(e.deltaY < 0 ? 0.24 : -0.24);
+    },
+    [adjustZoom]
+  );
+
+  const handleModalPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      modalDragRef.current = {
+        active: true,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startTx: view.tx,
+        startTy: view.ty,
+        startRotY: view.rotY,
+        startRotX: view.rotX,
+      };
+      setModalDragging(true);
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    },
+    [view.tx, view.ty, view.rotY, view.rotX]
+  );
+
+  const handleModalPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = modalDragRef.current;
+    if (!drag.active) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    setActivePreset(null);
+
+    setView((prev) => {
+      if (prev.scale > 1.15) {
+        const box = modalBoxRef.current?.getBoundingClientRect();
+        const refW = box ? Math.max(box.width * 0.45, 220) : 320;
+        const refH = box ? Math.max(box.height * 0.82, 340) : 480;
+        const maxPanX = ((prev.scale - 1) / prev.scale) * 52;
+        const maxPanY = ((prev.scale - 1) / prev.scale) * 56;
+        return {
+          ...prev,
+          tx: Math.max(-maxPanX, Math.min(maxPanX, drag.startTx + (dx / (refW * prev.scale)) * 100)),
+          ty: Math.max(-maxPanY, Math.min(maxPanY, drag.startTy + (dy / (refH * prev.scale)) * 100)),
+        };
+      }
+      return {
+        ...prev,
+        rotY: Math.max(-22, Math.min(22, drag.startRotY + dx * 0.14)),
+        rotX: Math.max(-10, Math.min(10, drag.startRotX - dy * 0.1)),
+      };
+    });
+  }, []);
+
+  const handleModalPointerUp = useCallback(() => {
+    modalDragRef.current.active = false;
+    setModalDragging(false);
+  }, []);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [modalOpen, closeModal]);
+
+  return (
+    <div className="w-full h-full flex flex-col items-center">
+      {/* Unobstructed Interactive 3D Collector Stage */}
+      <div
+        ref={stageAreaRef}
+        role="group"
+        aria-label={ariaLabel || alt}
+        onPointerMove={handleHeroPointerMove}
+        onPointerDown={handleHeroPointerDown}
+        onPointerUp={handleHeroPointerUp}
+        onPointerCancel={handleHeroPointerUp}
+        onPointerLeave={handleHeroPointerLeave}
+        onDoubleClick={openModal}
+        className="relative w-full flex-1 min-h-0 flex items-center justify-center select-none cursor-grab active:cursor-grabbing pb-3 sm:pb-4"
+        style={{
+          perspective: '1100px',
+          touchAction: 'pan-y',
+        }}
+      >
+        {/* Soft calibrated studio rim backdrop behind dark hair (never alters PNG pixels!) */}
+        <div
+          className="pointer-events-none absolute inset-x-[6%] top-[4%] bottom-[12%] rounded-full"
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 58% at 48% 26%, rgba(255, 240, 218, 0.16) 0%, rgba(255, 240, 218, 0.05) 44%, rgba(9, 9, 11, 0) 76%), radial-gradient(ellipse 72% 42% at 50% 82%, rgba(168, 240, 0, 0.11) 0%, rgba(9, 9, 11, 0) 74%)',
+          }}
+        />
+
+        {/* 3D Spring-Tilted Rig preserving native 2:3 aspect ratio of the 1024x1536 PNG */}
+        <div
+          ref={rigRef}
+          className="relative h-full max-w-full aspect-[2/3] flex items-end justify-center will-change-transform"
+          style={{
+            transformStyle: 'preserve-3d',
+          }}
+        >
+          {/* Real grounded obsidian metallic collector's turntable underneath her oak base */}
+          <CollectorTurntableBase spinning={autoMotion && !modalOpen} />
+
+          {/* 100% Untouched, Full-Resolution, Razor-Sharp Original Figurine PNG */}
+          <div
+            className="relative z-10 w-full h-full"
+            style={{
+              transform: 'translateZ(18px)',
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            <img
+              ref={figImgRef}
+              src={imageSrc}
+              alt={alt}
+              draggable={false}
+              decoding="async"
+              fetchPriority="high"
+              className="w-full h-full object-contain block pointer-events-none select-none"
+              style={{
+                filter:
+                  'drop-shadow(0 18px 22px rgba(0, 0, 0, 0.82)) drop-shadow(0 -2px 10px rgba(255, 238, 212, 0.14)) contrast(1.015) saturate(1.025)',
+              }}
+            />
+
+            {/* Silhouette-masked micro satin sheen overlay (soft-light, never clips whites) */}
+            <div
+              ref={sheenRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                opacity: 0.04,
+                mixBlendMode: 'soft-light',
+                WebkitMaskImage: `url("${imageSrc}")`,
+                maskImage: `url("${imageSrc}")`,
+                WebkitMaskRepeat: 'no-repeat',
+                maskRepeat: 'no-repeat',
+                WebkitMaskPosition: 'center',
+                maskPosition: 'center',
+                WebkitMaskSize: 'contain',
+                maskSize: 'contain',
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Minimal clean controls BELOW the figurine (never overlaps artwork) */}
+      <div
+        dir={isAr ? 'rtl' : 'ltr'}
+        className="mt-1 flex items-center justify-center gap-1.5 shrink-0"
+      >
+        <button
+          type="button"
+          onClick={() => setAutoMotion((m) => !m)}
+          aria-pressed={autoMotion}
+          aria-label={
+            autoMotion
+              ? isAr
+                ? 'إيقاف الحركة التلقائية'
+                : 'Pause 3D motion'
+              : isAr
+                ? 'تشغيل الحركة التلقائية'
+                : 'Play 3D motion'
+          }
+          className="inline-flex items-center justify-center gap-1 h-7 sm:h-8 px-2 sm:px-2.5 rounded-lg bg-zinc-900 border border-white/12 text-[10px] sm:text-[11px] font-medium text-zinc-200 hover:bg-zinc-800 hover:border-white/25 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+        >
+          {autoMotion ? (
+            <Pause className="w-3 h-3 text-[#a8f000] shrink-0" />
+          ) : (
+            <Play className="w-3 h-3 text-zinc-400 shrink-0" />
+          )}
+          <span className="font-mono">3D</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={openModal}
+          aria-label={isAr ? 'تكبير ومعاينة تفاصيل المجسم' : 'Open fullscreen HD figurine inspector'}
+          className="inline-flex items-center justify-center gap-1 h-7 sm:h-8 px-2.5 sm:px-3 rounded-lg bg-zinc-900 border border-white/12 text-[10px] sm:text-[11px] font-semibold text-white hover:bg-zinc-800 hover:border-[#a8f000]/60 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          <Maximize2 className="w-3 h-3 text-[#a8f000] shrink-0" />
+          <span>{isAr ? 'معاينة HD' : 'Inspect HD'}</span>
+        </button>
+      </div>
+
+      {/* Fullscreen HD Studio Inspector Modal */}
+      {modalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={isAr ? 'معاينة تفاصيل المجسم بدقة عالية' : 'HD Figurine Studio Inspector'}
+            className="fixed inset-0 z-[100] bg-zinc-950 text-white flex flex-col"
+          >
+            {/* Clean dark studio lighting backdrop */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              aria-hidden="true"
+              style={{
+                background:
+                  'radial-gradient(ellipse 46% 52% at 50% 42%, rgba(255, 240, 218, 0.13) 0%, rgba(168, 240, 0, 0.05) 42%, rgba(9, 9, 11, 0) 76%)',
+              }}
+            />
+
+            {/* Header bar */}
+            <div
+              dir={isAr ? 'rtl' : 'ltr'}
+              className="relative z-10 flex items-center justify-between gap-4 px-4 sm:px-6 h-14 sm:h-16 border-b border-white/10 shrink-0"
+            >
+              <div className="min-w-0">
+                <p className="font-display text-sm sm:text-base font-bold text-white truncate">
+                  {isAr ? 'معاينة المجسم بدقة استوديو' : '13PlayX Studio Inspector'}
+                </p>
+                <p className="text-[11px] text-zinc-400 truncate">
+                  {isAr
+                    ? 'اسحب للإمالة أو التحريك · قرّب لمشاهدة تفاصيل الوجه والتطريز والسماعة'
+                    : 'Drag to tilt or pan · Zoom in to inspect face, embroidery & speaker details'}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {onActivate && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeModal();
+                      onActivate();
+                    }}
+                    className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-xl font-display font-bold text-xs text-zinc-950 transition-transform hover:brightness-105 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                    style={{ backgroundColor: 'var(--brand-accent, #a8f000)' }}
+                  >
+                    <span>{isAr ? 'تسوّق الآن' : 'Shop Now'}</span>
+                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  aria-label={isAr ? 'إغلاق المعاينة' : 'Close inspector'}
+                  className="w-9 h-9 rounded-xl bg-zinc-900 border border-white/15 hover:bg-zinc-800 hover:border-white/30 flex items-center justify-center text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Full unobstructed high-resolution stage */}
+            <div
+              ref={modalBoxRef}
+              onWheel={handleModalWheel}
+              onPointerDown={handleModalPointerDown}
+              onPointerMove={handleModalPointerMove}
+              onPointerUp={handleModalPointerUp}
+              onPointerCancel={handleModalPointerUp}
+              onDoubleClick={() =>
+                view.scale > 1.2
+                  ? applyPreset(MODAL_PRESETS[0])
+                  : applyPreset(MODAL_PRESETS[3])
+              }
+              className="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center p-6 sm:p-10 select-none cursor-grab active:cursor-grabbing"
+              style={{ perspective: '1300px', touchAction: 'none' }}
+            >
+              <div
+                className="relative h-full max-h-[82vh] max-w-full aspect-[2/3] flex items-end justify-center will-change-transform"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: `scale(${view.scale}) translate(${view.tx}%, ${view.ty}%) rotateX(${view.rotX}deg) rotateY(${view.rotY}deg)`,
+                  transition: modalDragging
+                    ? 'none'
+                    : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                <CollectorTurntableBase spinning={view.scale <= 1.15} />
+
+                <img
+                  src={imageSrc}
+                  alt={alt}
+                  draggable={false}
+                  className="relative z-10 w-full h-full object-contain block pointer-events-none select-none"
+                  style={{
+                    transform: 'translateZ(20px)',
+                    filter: `drop-shadow(${(-view.rotY * 0.9).toFixed(1)}px 24px 32px rgba(0, 0, 0, 0.88)) drop-shadow(0 -2px 14px rgba(255, 238, 212, 0.16))`,
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Clean bottom control dock */}
+            <div
+              dir={isAr ? 'rtl' : 'ltr'}
+              className="relative z-10 px-3 sm:px-6 py-3 sm:py-4 border-t border-white/10 bg-zinc-950 shrink-0"
+            >
+              <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-2">
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-900 border border-white/10 overflow-x-auto max-w-full">
+                  {MODAL_PRESETS.map((preset) => {
+                    const isActive = activePreset === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applyPreset(preset)}
+                        className={`h-8 sm:h-9 px-3 sm:px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? 'bg-[#a8f000] text-zinc-950 font-bold'
+                            : 'text-zinc-300 hover:text-white hover:bg-zinc-800'
+                        }`}
+                      >
+                        {isAr ? preset.labelAr : preset.labelEn}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-900 border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => adjustZoom(0.35)}
+                    aria-label={isAr ? 'تكبير' : 'Zoom in'}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ZoomIn className="w-4 h-4" />
+                  </button>
+
+                  <span className="px-1.5 text-[11px] font-mono tabular-nums text-zinc-400 select-none">
+                    {Math.round(view.scale * 100)}%
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => adjustZoom(-0.35)}
+                    aria-label={isAr ? 'تصغير' : 'Zoom out'}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ZoomOut className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => applyPreset(MODAL_PRESETS[0])}
+                    aria-label={isAr ? 'إعادة الضبط' : 'Reset view'}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}

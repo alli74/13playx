@@ -113,7 +113,7 @@ export function AdminHomepageBuilder() {
       ) : (
         <div className="space-y-4">
           {sections.map((sec, idx) => {
-            const isGridSection = ['categories', 'new_arrivals', 'best_sellers', 'featured_products'].includes(
+            const isGridSection = ['categories', 'new_arrivals', 'keychains_collection', 'best_sellers', 'featured_products'].includes(
               sec.section_key
             );
             const whyItems: FeatureCardItem[] = Array.isArray(sec.content.items)

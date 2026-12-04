@@ -20,6 +20,7 @@ import type {
   StoreSettings,
 } from '../types';
 import {
+  CATALOG_SEED_VERSION,
   createInitialCategories,
   createInitialCmsPages,
   createInitialCoupons,
@@ -50,6 +51,7 @@ interface StoredOrder extends Order {
 }
 
 interface LocalDatabase {
+  seedVersion?: number;
   nextIds: {
     user: number;
     category: number;
@@ -180,12 +182,13 @@ const ROLE_PERMISSIONS: Record<AdminRole, Permission[]> = {
 function createSeedDatabase(): LocalDatabase {
   const now = nowIso();
   return {
+    seedVersion: CATALOG_SEED_VERSION,
     nextIds: {
       user: 1,
-      category: 5,
-      product: 4,
-      productImage: 7,
-      productVariant: 5,
+      category: 6,
+      product: 13,
+      productImage: 13,
+      productVariant: 25,
       customer: 1,
       order: 1,
       orderItem: 1,
@@ -213,13 +216,127 @@ function createSeedDatabase(): LocalDatabase {
   };
 }
 
+const LEGACY_DEMO_PRODUCT_SLUGS = new Set([
+  'cyber-beast-mk-iv',
+  'mecha-guardian-aegis-7',
+  'pixel-monster-voxel-x',
+]);
+
+const LEGACY_DEMO_CATEGORY_SLUGS = new Set([
+  'mecha-armor',
+  'cyber-beasts',
+  'designer-vinyl',
+  'scale-vehicles',
+]);
+
+function migrateLegacyCatalogIfNeeded(db: LocalDatabase): boolean {
+  const hasLegacyProducts = db.products.some((p) => LEGACY_DEMO_PRODUCT_SLUGS.has(p.slug));
+  const hasLegacyCategories = db.categories.some((c) => LEGACY_DEMO_CATEGORY_SLUGS.has(c.slug));
+  if ((db.seedVersion || 1) >= CATALOG_SEED_VERSION && !hasLegacyProducts && !hasLegacyCategories) {
+    return false;
+  }
+
+  const now = nowIso();
+  const freshCategories = createInitialCategories(now);
+  const freshProducts = createInitialProducts(now);
+  const freshSections = createInitialHomepageSections(now);
+  const freshCms = createInitialCmsPages(now);
+
+  // Preserve any custom non-legacy categories & products added by the store owner
+  const freshCategorySlugs = new Set(freshCategories.map((c) => c.slug));
+  const freshProductSlugs = new Set(freshProducts.map((p) => p.slug));
+  const customCategories = db.categories.filter(
+    (c) => !LEGACY_DEMO_CATEGORY_SLUGS.has(c.slug) && !freshCategorySlugs.has(c.slug)
+  );
+  const customProducts = db.products.filter(
+    (p) => !LEGACY_DEMO_PRODUCT_SLUGS.has(p.slug) && !freshProductSlugs.has(p.slug)
+  );
+
+  const seedCatCount = freshCategories.length;
+  const seedProdCount = freshProducts.length;
+  const seedImgCount = freshProducts.reduce((sum, p) => sum + (p.images?.length || 0), 0);
+  const seedVarCount = freshProducts.reduce((sum, p) => sum + (p.variants?.length || 0), 0);
+
+  let nextCatId = Math.max(seedCatCount + 1, db.nextIds?.category || seedCatCount + 1);
+  const remappedCustomCats = customCategories.map((c) =>
+    c.id <= seedCatCount ? { ...c, id: nextCatId++ } : c
+  );
+  const catIdMap = new Map<number, number>();
+  customCategories.forEach((orig, idx) => {
+    catIdMap.set(orig.id, remappedCustomCats[idx].id);
+  });
+
+  let nextProdId = Math.max(seedProdCount + 1, db.nextIds?.product || seedProdCount + 1);
+  let nextImgId = Math.max(seedImgCount + 1, db.nextIds?.productImage || seedImgCount + 1);
+  let nextVarId = Math.max(seedVarCount + 1, db.nextIds?.productVariant || seedVarCount + 1);
+
+  const remappedCustomProds = customProducts.map((p) => {
+    const newId = p.id <= seedProdCount ? nextProdId++ : p.id;
+    const newCatId = p.category_id && catIdMap.has(p.category_id) ? catIdMap.get(p.category_id)! : p.category_id;
+    return {
+      ...p,
+      id: newId,
+      category_id: newCatId && newCatId <= seedCatCount && !catIdMap.has(newCatId) ? 1 : newCatId,
+      images: (p.images || []).map((img) => ({
+        ...img,
+        id: img.id !== undefined && img.id > seedImgCount ? img.id : nextImgId++,
+        product_id: newId,
+      })),
+      variants: (p.variants || []).map((v) => ({
+        ...v,
+        id: v.id !== undefined && v.id > seedVarCount ? v.id : nextVarId++,
+        product_id: newId,
+      })),
+    };
+  });
+
+  db.categories = [...freshCategories, ...remappedCustomCats];
+  db.products = [...freshProducts, ...remappedCustomProds];
+  db.homepageSections = freshSections;
+  db.cmsPages = freshCms;
+  db.coupons = (db.coupons || []).map((c) =>
+    c.code === 'PLAY10' && c.min_order_amount === 900 ? { ...c, min_order_amount: 300 } : c
+  );
+  db.settings = {
+    ...db.settings,
+    general: {
+      ...db.settings.general,
+      tagline: DEFAULT_STORE_SETTINGS.general.tagline,
+      description: DEFAULT_STORE_SETTINGS.general.description,
+    },
+    appearance: {
+      ...db.settings.appearance,
+      showDemoNotice: false,
+    },
+    seo: {
+      ...db.settings.seo,
+      metaTitle: DEFAULT_STORE_SETTINGS.seo.metaTitle,
+      metaDescription: DEFAULT_STORE_SETTINGS.seo.metaDescription,
+      ogImage: DEFAULT_STORE_SETTINGS.seo.ogImage,
+    },
+  };
+  db.nextIds = {
+    ...db.nextIds,
+    category: Math.max(nextCatId, ...db.categories.map((c) => c.id + 1)),
+    product: Math.max(nextProdId, ...db.products.map((p) => p.id + 1)),
+    productImage: nextImgId,
+    productVariant: nextVarId,
+  };
+  db.seedVersion = CATALOG_SEED_VERSION;
+  return true;
+}
+
 function loadDb(): LocalDatabase {
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as LocalDatabase;
       if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.categories)) {
-        memoryDbFallback = parsed;
+        if (migrateLegacyCatalogIfNeeded(parsed)) {
+          saveDb(parsed);
+        } else {
+          memoryDbFallback = parsed;
+        }
         return parsed;
       }
     }
