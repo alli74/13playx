@@ -170,31 +170,56 @@ export function AdminOrders() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">Orders Management</h1>
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">
+          {isAr ? 'إدارة الطلبات' : 'Orders Management'}
+        </h1>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Verify InstaPay transfers, update fulfillment stages, print invoices, and contact customers.
+          {isAr
+            ? 'مراجعة التحويلات وتحديث مراحل التجهيز وطباعة الفواتير.'
+            : 'Verify InstaPay transfers, update fulfillment stages, print invoices, and contact customers.'}
         </p>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="grid grid-cols-2 sm:flex flex-wrap items-center gap-2.5 sm:gap-3 p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div className="relative col-span-2 sm:flex-1 sm:min-w-[220px]">
+          <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Order ID, customer name, or phone..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-950 dark:text-white focus:outline-none"
+            onChange={(e) => {
+              const val = e.target.value;
+              setSearch(val);
+              const trimmed = val.trim().toUpperCase();
+              if (trimmed.startsWith('13PX-') && trimmed.length >= 10) {
+                const exact = orders.find((o) => o.order_number.toUpperCase() === trimmed);
+                if (exact) openOrder(exact);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && search.trim()) {
+                const trimmed = search.trim().toUpperCase();
+                const exact =
+                  orders.find((o) => o.order_number.toUpperCase() === trimmed) ||
+                  (orders.length === 1 ? orders[0] : undefined);
+                if (exact) openOrder(exact);
+              }
+            }}
+            placeholder={
+              isAr
+                ? 'ابحث أو امسح الباركود برقم الطلب أو الاسم أو الهاتف...'
+                : 'Order ID (or scan barcode), customer name, or phone...'
+            }
+            className="w-full h-10 sm:h-9 ps-9 pe-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-950 dark:text-white focus:outline-none"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
+          className="w-full sm:w-auto h-10 sm:h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
         >
           <option value="all">{isAr ? 'كل الحالات' : 'All Order Statuses'}</option>
           <option value="incomplete">{t('filterIncompleteOrders')}</option>
@@ -208,9 +233,9 @@ export function AdminOrders() {
         <select
           value={paymentFilter}
           onChange={(e) => setPaymentFilter(e.target.value)}
-          className="h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
+          className="w-full sm:w-auto h-10 sm:h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
         >
-          <option value="all">All Payment Methods</option>
+          <option value="all">{isAr ? 'كل طرق الدفع' : 'All Payment Methods'}</option>
           <option value="instapay">InstaPay</option>
           <option value="whatsapp">WhatsApp</option>
         </select>
@@ -219,18 +244,115 @@ export function AdminOrders() {
           type="date"
           value={dateFrom}
           onChange={(e) => setDateFrom(e.target.value)}
-          className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
+          className="w-full sm:w-auto h-10 sm:h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
         />
         <input
           type="date"
           value={dateTo}
           onChange={(e) => setDateTo(e.target.value)}
-          className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
+          className="w-full sm:w-auto h-10 sm:h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-900 dark:text-white"
         />
       </div>
 
-      {/* Table */}
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      {/* Mobile Orders Card View */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            {isAr ? 'جاري تحميل الطلبات...' : 'Loading orders...'}
+          </div>
+        ) : orders.length === 0 ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            {isAr ? 'لا توجد طلبات مطابقة.' : 'No orders found matching your filters.'}
+          </div>
+        ) : (
+          orders.map((ord) => (
+            <div
+              key={ord.id}
+              className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="font-mono text-sm font-bold text-zinc-950 dark:text-white truncate">
+                    {ord.order_number}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyOrderNumber(ord.order_number)}
+                    aria-label={t('copyOrderNumber')}
+                    className="p-1 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-950 dark:hover:text-white cursor-pointer shrink-0"
+                  >
+                    {copiedOrderNum === ord.order_number ? (
+                      <Check className="w-3 h-3 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                  </button>
+                </div>
+                <span className="font-mono text-[11px] text-zinc-500 shrink-0">{ord.created_at.slice(0, 10)}</span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="min-w-0">
+                  <p className="font-bold text-zinc-950 dark:text-white truncate">{ord.customer_name}</p>
+                  <a href={`tel:${ord.phone}`} className="tabular-nums text-zinc-500 dark:text-zinc-400 underline-offset-2 hover:underline">
+                    {ord.phone}
+                  </a>
+                </div>
+                <div className="text-end shrink-0 tabular-nums">
+                  <p className="font-extrabold text-sm text-zinc-950 dark:text-white">
+                    {ord.total_amount.toLocaleString()} {t('currency')}
+                  </p>
+                  <p className="text-[11px] text-zinc-500">
+                    {ord.items?.reduce((s, i) => s + i.quantity, 0) || 0} pcs · {ord.payment_method.toUpperCase()}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-semibold">
+                  {getOrderStatusLabel(ord.order_status, lang)}
+                </span>
+                <span className="text-zinc-500 capitalize">
+                  {ord.payment_plan === 'full_100' ? (isAr ? 'كامل 100%' : '100% Full') : isAr ? 'ديبوزيت 50%' : '50% Dep'} ·{' '}
+                  {ord.payment_status.replace(/_/g, ' ')}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => openOrder(ord)}
+                  className="flex-1 h-9 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{isAr ? 'إدارة الطلب' : 'Manage'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReportOrder(ord)}
+                  className="h-9 px-3 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>PDF</span>
+                </button>
+                {isSuperAdmin && isOrderIncomplete(ord) && (
+                  <button
+                    type="button"
+                    onClick={() => promptDeleteOrder(ord)}
+                    aria-label={t('deleteOrderBtn')}
+                    className="h-9 px-3 rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 flex items-center justify-center cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
@@ -350,43 +472,52 @@ export function AdminOrders() {
 
       {/* Order Details & Verification Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl max-h-[92vh] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 no-print">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-white font-mono">
-                    {selectedOrder.order_number}
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyOrderNumber(selectedOrder.order_number)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
-                  >
-                    {copiedOrderNum === selectedOrder.order_number ? (
-                      <Check className="w-3 h-3 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-3 h-3" />
-                    )}
-                    <span>{t('copyOrderNumber')}</span>
-                  </button>
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full max-w-3xl max-h-[94dvh] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-white font-mono">
+                      {selectedOrder.order_number}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyOrderNumber(selectedOrder.order_number)}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                    >
+                      {copiedOrderNum === selectedOrder.order_number ? (
+                        <Check className="w-3 h-3 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      <span>{t('copyOrderNumber')}</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">{selectedOrder.created_at}</p>
                 </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">{selectedOrder.created_at}</p>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  className="sm:hidden p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setReportOrder(selectedOrder)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>{isAr ? 'تقرير PDF وباركود' : 'PDF Report & Barcode'}</span>
+                  <span>{isAr ? 'تقرير PDF وباركود' : 'PDF Report'}</span>
                 </button>
                 <a
                   href={formatWaCustomerLink(selectedOrder)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>WhatsApp</span>
@@ -395,7 +526,7 @@ export function AdminOrders() {
                   <button
                     type="button"
                     onClick={() => promptDeleteOrder(selectedOrder)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold cursor-pointer"
+                    className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{t('deleteOrderBtn')}</span>
@@ -404,14 +535,14 @@ export function AdminOrders() {
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
-                  className="p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white cursor-pointer"
+                  className="hidden sm:block p-1.5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-6 text-sm">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 text-sm">
               {/* Customer & Address */}
               <div className="grid sm:grid-cols-2 gap-4 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                 <div>
@@ -482,7 +613,22 @@ export function AdminOrders() {
 
               {/* Order Line Items */}
               <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
-                <table className="w-full text-xs">
+                <div className="sm:hidden divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {selectedOrder.items?.map((item) => (
+                    <div key={item.id} className="p-3 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-zinc-950 dark:text-white truncate">{item.product_name}</p>
+                        <p className="text-[11px] font-mono text-zinc-400">
+                          {item.quantity} × {item.unit_price.toLocaleString()} EGP {item.variant_label ? `/ ${item.variant_label}` : ''}
+                        </p>
+                      </div>
+                      <span className="font-bold tabular-nums text-zinc-950 dark:text-white shrink-0">
+                        {item.line_total.toLocaleString()} EGP
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <table className="hidden sm:table w-full text-xs">
                   <thead className="bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                     <tr>
                       <th className="p-3 text-left">Item</th>

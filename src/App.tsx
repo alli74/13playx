@@ -13,6 +13,45 @@ import { AdminAuthGate } from './admin/AdminAuthGate';
 import { AdminLayout } from './admin/AdminLayout';
 import type { Order } from './types';
 
+function NotFoundPage() {
+  const { navigate, lang, t } = useStore();
+  const spaLink = (to: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigate(to);
+  };
+
+  return (
+    <section className="max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center space-y-5">
+      <p className="text-xs font-mono font-bold tracking-widest text-zinc-400">404</p>
+      <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
+        {t('pageNotFound')}
+      </h1>
+      <p className="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-md mx-auto">
+        {lang === 'ar'
+          ? 'الرابط الذي تحاول الوصول إليه غير موجود أو تم نقله. يمكنك العودة للرئيسية أو تصفح المنتجات المتاحة.'
+          : 'The page you are looking for does not exist or may have moved. Browse the catalog or return home.'}
+      </p>
+      <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="/"
+          onClick={spaLink('/')}
+          className="min-h-[44px] px-6 py-2.5 rounded-xl bg-zinc-950 text-white text-sm font-semibold hover:bg-zinc-800 inline-flex items-center justify-center"
+        >
+          {t('backHome')}
+        </a>
+        <a
+          href="/shop"
+          onClick={spaLink('/shop')}
+          className="min-h-[44px] px-6 py-2.5 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-sm font-semibold hover:bg-zinc-50 inline-flex items-center justify-center"
+        >
+          {t('browseCatalogBtn')}
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function AppRouter() {
   const { route, loading, error, refreshStore, t } = useStore();
   const [lastOrder, setLastOrder] = useState<{ order: Order; whatsappUrl?: string } | null>(null);
@@ -98,7 +137,7 @@ function AppRouter() {
       return <CmsPageView slug={slug} />;
     }
 
-    return <HomePage />;
+    return <NotFoundPage />;
   };
 
   return (

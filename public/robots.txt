@@ -1,0 +1,53 @@
+# Static fallback robots.txt (overridden dynamically by /functions/robots.txt.ts on Cloudflare Pages)
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /track-order
+Disallow: /order-confirmation/
+Disallow: /*?*sort=
+Disallow: /*?*minPrice=
+Disallow: /*?*maxPrice=
+Disallow: /*?*inStock=
+Disallow: /*?*search=
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /track-order
+Disallow: /order-confirmation/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /track-order
+Disallow: /order-confirmation/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /track-order
+Disallow: /order-confirmation/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /track-order
+Disallow: /order-confirmation/
+
+Sitemap: https://13playx-store.pages.dev/sitemap.xml

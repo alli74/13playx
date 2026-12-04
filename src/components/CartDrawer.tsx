@@ -46,7 +46,7 @@ export function CartDrawer() {
             type="button"
             onClick={() => setCartDrawerOpen(false)}
             aria-label="Close"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 cursor-pointer"
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -54,7 +54,7 @@ export function CartDrawer() {
 
         {/* Free Shipping Meter */}
         {cart.length > 0 && freeThreshold > 0 && (
-          <div className="px-6 py-3 bg-zinc-50 border-b border-zinc-200 text-xs">
+          <div className="px-6 py-3.5 bg-zinc-50 border-b border-zinc-200 text-xs">
             {remainingForFree === 0 ? (
               <p className="font-semibold text-emerald-700">{t('freeShippingUnlocked')}</p>
             ) : (
@@ -66,12 +66,12 @@ export function CartDrawer() {
                 {t('addMoreForFreeSuffix')}
               </p>
             )}
-            <div className="mt-2 h-1.5 w-full bg-zinc-200 rounded-full overflow-hidden">
+            <div className="mt-2 h-2 w-full bg-zinc-200 rounded-full overflow-hidden">
               <div
-                className="h-full transition-all duration-300"
+                className="h-full transition-all duration-300 rounded-full"
                 style={{
                   width: `${Math.min(100, (cartSubtotal / freeThreshold) * 100)}%`,
-                  backgroundColor: 'var(--brand-accent)',
+                  backgroundColor: remainingForFree === 0 ? '#16a34a' : 'var(--brand-accent)',
                 }}
               />
             </div>
@@ -82,18 +82,18 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-4 divide-y divide-zinc-100">
           {cart.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12">
-              <div className="w-14 h-14 rounded-2xl bg-zinc-100 flex items-center justify-center text-zinc-400 mb-4">
+              <div className="w-14 h-14 rounded-2xl bg-zinc-100 border border-zinc-200 flex items-center justify-center text-zinc-500 mb-4">
                 <ShoppingBag className="w-7 h-7" />
               </div>
-              <h3 className="font-display text-lg font-semibold text-zinc-950">{t('cartEmptyTitle')}</h3>
-              <p className="text-sm text-zinc-500 mt-1 max-w-xs">{t('cartEmptySub')}</p>
+              <h3 className="font-display text-lg font-bold text-zinc-950">{t('cartEmptyTitle')}</h3>
+              <p className="text-sm text-zinc-500 mt-1.5 max-w-xs leading-relaxed">{t('cartEmptySub')}</p>
               <button
                 type="button"
                 onClick={() => {
                   setCartDrawerOpen(false);
                   navigate('/shop');
                 }}
-                className="mt-6 px-5 py-2.5 rounded-lg bg-zinc-950 text-white text-sm font-semibold hover:bg-zinc-800 cursor-pointer"
+                className="mt-6 min-h-[42px] px-6 py-2.5 rounded-xl bg-zinc-950 text-white text-sm font-semibold hover:bg-zinc-800 transition-colors cursor-pointer"
               >
                 {t('browseCatalogBtn')}
               </button>
@@ -107,7 +107,7 @@ export function CartDrawer() {
                     setCartDrawerOpen(false);
                     navigate(`/product/${item.slug}`);
                   }}
-                  className="w-20 h-20 rounded-lg bg-zinc-100 border border-zinc-200 overflow-hidden shrink-0"
+                  className="w-20 h-20 rounded-xl bg-zinc-100 border border-zinc-200 overflow-hidden shrink-0 cursor-pointer"
                 >
                   <ResilientImage src={item.image} alt={item.name} className="w-full h-full object-cover" />
                 </button>
@@ -121,7 +121,7 @@ export function CartDrawer() {
                           setCartDrawerOpen(false);
                           navigate(`/product/${item.slug}`);
                         }}
-                        className="text-sm font-semibold text-zinc-950 text-start line-clamp-1 hover:underline"
+                        className="text-sm font-bold text-zinc-950 text-start line-clamp-1 hover:underline cursor-pointer"
                       >
                         {item.name}
                       </button>
@@ -129,7 +129,7 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => removeFromCart(item.productId, item.variantLabel)}
                         aria-label={`Remove ${item.name}`}
-                        className="text-zinc-400 hover:text-red-600 p-1 cursor-pointer"
+                        className="text-zinc-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -141,16 +141,16 @@ export function CartDrawer() {
                   </div>
 
                   <div className="flex items-center justify-between mt-3">
-                    <div className="inline-flex items-center border border-zinc-300 rounded-lg">
+                    <div className="inline-flex items-center border border-zinc-300 rounded-xl overflow-hidden">
                       <button
                         type="button"
                         onClick={() => updateCartQuantity(item.productId, item.variantLabel, item.quantity - 1)}
                         aria-label="Decrease"
-                        className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                        className="w-9 h-9 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 cursor-pointer"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="w-8 text-center text-xs font-semibold tabular-nums">
+                      <span className="w-9 text-center text-xs font-bold tabular-nums">
                         {item.quantity}
                       </span>
                       <button
@@ -158,7 +158,7 @@ export function CartDrawer() {
                         onClick={() => updateCartQuantity(item.productId, item.variantLabel, item.quantity + 1)}
                         disabled={item.quantity >= item.maxStock}
                         aria-label="Increase"
-                        className="w-8 h-8 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 disabled:opacity-40 cursor-pointer"
+                        className="w-9 h-9 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 disabled:opacity-40 cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -186,7 +186,7 @@ export function CartDrawer() {
           <div className="p-6 border-t border-zinc-200 bg-zinc-50 space-y-4">
             <div className="flex items-center justify-between text-sm">
               <span className="text-zinc-600">{t('subtotalLabel')}</span>
-              <span className="font-display text-lg font-bold text-zinc-950 tabular-nums">
+              <span className="font-display text-xl font-extrabold text-zinc-950 tabular-nums">
                 {cartSubtotal.toLocaleString()} {t('currency')}
               </span>
             </div>
@@ -197,7 +197,7 @@ export function CartDrawer() {
                 setCartDrawerOpen(false);
                 navigate('/checkout');
               }}
-              className="w-full py-3.5 px-6 rounded-lg font-display font-bold text-sm text-zinc-950 transition-opacity hover:opacity-95 cursor-pointer"
+              className="w-full min-h-[46px] py-3.5 px-6 rounded-xl font-display font-bold text-sm text-zinc-950 transition-studio hover:brightness-105 active:scale-[0.99] cursor-pointer"
               style={{ backgroundColor: 'var(--brand-accent)' }}
             >
               {t('proceedCheckout')}

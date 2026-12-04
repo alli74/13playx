@@ -45,28 +45,88 @@ export function AdminCustomers() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">Customers</h1>
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">Customers</h1>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
           View customer profiles, total spend, and order history.
         </p>
       </div>
 
-      <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-        <div className="relative max-w-sm">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div className="relative max-w-full sm:max-w-sm">
+          <Search className="w-4 h-4 text-zinc-400 absolute start-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, phone, or WhatsApp..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-950 dark:text-white focus:outline-none"
+            className="w-full h-10 sm:h-9 ps-9 pe-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs text-zinc-950 dark:text-white focus:outline-none"
           />
         </div>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      {/* Mobile Customer Cards */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            Loading customers...
+          </div>
+        ) : customers.length === 0 ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            Customers appear automatically when orders are placed.
+          </div>
+        ) : (
+          customers.map((c) => (
+            <div
+              key={c.id}
+              className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-display font-bold text-sm text-zinc-950 dark:text-white truncate">{c.full_name}</p>
+                  <a href={`tel:${c.phone}`} className="tabular-nums text-zinc-500 hover:underline">
+                    {c.phone}
+                  </a>
+                  <p className="text-[11px] text-zinc-500 mt-0.5">
+                    {c.city}, {c.governorate}
+                  </p>
+                </div>
+                <div className="text-end shrink-0 tabular-nums">
+                  <p className="font-extrabold text-sm text-zinc-950 dark:text-white">
+                    {c.total_spent.toLocaleString()} EGP
+                  </p>
+                  <p className="text-[11px] text-zinc-500">{c.orders_count} order(s)</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => openProfile(c.id)}
+                  className="flex-1 h-9 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-bold cursor-pointer"
+                >
+                  View Profile
+                </button>
+                {toWhatsappUrl(c.whatsapp || c.phone) && (
+                  <a
+                    href={toWhatsappUrl(c.whatsapp || c.phone)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-9 px-3 rounded-lg bg-emerald-600 text-white font-semibold inline-flex items-center gap-1"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Customers Table */}
+      <div className="hidden md:block rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
@@ -130,18 +190,18 @@ export function AdminCustomers() {
       </div>
 
       {selected && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[88vh] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full max-w-2xl max-h-[92dvh] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden">
+            <div className="px-4 sm:px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <User className="w-5 h-5 text-zinc-700 dark:text-zinc-300" />
                 <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-white">{selected.full_name}</h2>
               </div>
-              <button type="button" onClick={() => setSelected(null)} className="text-zinc-500 cursor-pointer">
+              <button type="button" onClick={() => setSelected(null)} className="p-1 text-zinc-500 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 overflow-y-auto space-y-5 text-xs">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs">
               <div className="grid sm:grid-cols-3 gap-4 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                 <div>
                   <p className="text-zinc-500">Contact</p>
@@ -179,14 +239,14 @@ export function AdminCustomers() {
                 <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-white mb-2">Order History</h3>
                 <div className="divide-y divide-zinc-100 dark:divide-zinc-800 border border-zinc-200 dark:border-zinc-800 rounded-xl">
                   {selected.orders?.map((o) => (
-                    <div key={o.id} className="p-3.5 flex items-center justify-between">
-                      <div>
+                    <div key={o.id} className="p-3.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
                         <p className="font-mono font-bold text-zinc-950 dark:text-white">{o.order_number}</p>
-                        <p className="text-zinc-500 capitalize">
+                        <p className="text-zinc-500 capitalize truncate">
                           {o.order_status.replace(/_/g, ' ')} / {o.payment_method.toUpperCase()} / {o.created_at.slice(0, 10)}
                         </p>
                       </div>
-                      <span className="font-bold tabular-nums text-zinc-950 dark:text-white">
+                      <span className="font-bold tabular-nums text-zinc-950 dark:text-white shrink-0">
                         {o.total_amount.toLocaleString()} EGP
                       </span>
                     </div>

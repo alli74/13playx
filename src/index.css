@@ -4,7 +4,11 @@
 :root {
   --brand-accent: #a8f000;
   --brand-accent-hover: #96d800;
-  --brand-ink: #0a0a0c;
+  --brand-ink: #09090b;
+  --surface-canvas: #ffffff;
+  --surface-subtle: #fafafa;
+  --surface-obsidian: #09090b;
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -16,8 +20,17 @@ html[lang='ar'] {
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: var(--font-body);
+    background-color: var(--surface-canvas);
+    color: var(--brand-ink);
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -27,10 +40,133 @@ html[lang='ar'] {
   .font-mono {
     font-family: var(--font-mono);
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Pure CSS architectural grids (0 network requests, unlimited Cloudflare CDN) */
+.bg-studio-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.bg-studio-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(9, 9, 11, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.transition-studio {
+  transition-property: transform, opacity, background-color, border-color, color, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-expo);
+}
+
+@keyframes cartSidebarSlideInLtr {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cartSidebarSlideInRtl {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cartSidebarProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.cart-sidebar-notify-enter {
+  animation: cartSidebarSlideInLtr 240ms var(--ease-expo) forwards;
+}
+
+html[dir='rtl'] .cart-sidebar-notify-enter {
+  animation: cartSidebarSlideInRtl 240ms var(--ease-expo) forwards;
+}
+
+.cart-sidebar-progress-bar {
+  transform-origin: left center;
+  animation: cartSidebarProgress 4600ms linear forwards;
+}
+
+html[dir='rtl'] .cart-sidebar-progress-bar {
+  transform-origin: right center;
+}
+
+.cart-sidebar-notify-card:hover .cart-sidebar-progress-bar,
+.cart-sidebar-notify-card:focus-within .cart-sidebar-progress-bar {
+  animation-play-state: paused;
+}
+
+@keyframes studioFigurineFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.hero-3d-stage {
+  perspective: 1100px;
+}
+
+.hero-3d-float {
+  animation: studioFigurineFloat 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-3d-plinth {
+  transform: perspective(700px) rotateX(74deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {

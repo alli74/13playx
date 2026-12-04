@@ -11,41 +11,8 @@ export function buildOrderTrackUrl(order: Order, origin: string): string {
  * Compact, scannable payload encoded inside the PDF QR Code containing
  * complete customer, item, payment, deposit, and tracking details.
  */
-export function buildOrderQrPayload(order: Order, lang: Lang, origin: string): string {
-  const isFullPayment = order.payment_plan === 'full_100';
-  const dueNow =
-    typeof order.amount_due_now === 'number' && order.amount_due_now > 0
-      ? order.amount_due_now
-      : isFullPayment
-      ? order.total_amount
-      : Math.round(order.total_amount * 0.5);
-  const remainingAmount = Math.max(0, order.total_amount - dueNow);
-  const itemLines = (order.items || [])
-    .slice(0, 6)
-    .map(
-      (item, idx) =>
-        `${idx + 1}) ${item.product_name} [${item.product_sku}] x${item.quantity} = ${item.line_total} EGP`
-    )
-    .join('\n');
-
-  const lines = [
-    `13PlayX ORDER REPORT`,
-    `Order: ${order.order_number}`,
-    `Date: ${order.created_at.slice(0, 16)}`,
-    `Status: ${getOrderStatusLabel(order.order_status, lang)}`,
-    `Customer: ${order.customer_name}`,
-    `Phone: ${order.phone} | WA: ${order.whatsapp || order.phone}`,
-    `Address: ${order.address}, ${order.city}, ${getGovernorateLabel(order.governorate, lang)}`,
-    `Payment: ${order.payment_method.toUpperCase()} (${isFullPayment ? '100% Full' : '50% Deposit'} / ${getPaymentStatusLabel(order.payment_status, lang)})`,
-    order.transaction_ref ? `Ref: ${order.transaction_ref}` : '',
-    order.shipping_carrier ? `Carrier: ${order.shipping_carrier}` : '',
-    order.tracking_code ? `Waybill: ${order.tracking_code}` : '',
-    `Items:\n${itemLines}`,
-    `Total: ${order.total_amount} EGP | ${isFullPayment ? 'Paid Full' : '50% Deposit'}: ${dueNow} EGP | Due on Delivery: ${remainingAmount} EGP`,
-    `Track: ${buildOrderTrackUrl(order, origin)}`,
-  ];
-
-  return lines.filter(Boolean).join('\n');
+export function buildOrderQrPayload(order: Order, _lang: Lang, origin: string): string {
+  return buildOrderTrackUrl(order, origin);
 }
 
 /**

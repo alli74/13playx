@@ -278,24 +278,24 @@ export function AdminTracking() {
   const activeStep = selectedOrder ? getStepIndex(selectedOrder.order_status) : -1;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">
             {isAr ? 'إدارة تتبع وتجهيز الطلبات' : 'Order Tracking & Fulfillment'}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             {isAr
-              ? 'تحديث مراحل تجهيز الطلبات، إضافة بيانات شركة الشحن، ومتابعة سجل التتبع الظاهر للعملاء.'
-              : 'Manage preparation stages, assign shipping carriers, and push live tracking updates to customers.'}
+              ? 'تحديث مراحل تجهيز الطلبات، إضافة بيانات شركة الشحن، ومتابعة سجل التتبع.'
+              : 'Manage preparation stages, assign shipping carriers, and push live tracking updates.'}
           </p>
         </div>
 
         <button
           type="button"
           onClick={loadOrders}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer shrink-0"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>{isAr ? 'تحديث القائمة' : 'Refresh'}</span>
@@ -372,7 +372,7 @@ export function AdminTracking() {
             </div>
           </div>
 
-          <div className="max-h-[640px] overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
+          <div className="max-h-[300px] lg:max-h-[640px] overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
             {loading ? (
               <div className="p-8 text-center text-xs text-zinc-500">
                 {isAr ? 'جاري تحميل الطلبات...' : 'Loading orders...'}
@@ -452,7 +452,7 @@ export function AdminTracking() {
               {isAr ? 'اختر طلبًا من القائمة لتحديث حالة التتبع والشحن.' : 'Select an order from the list to manage tracking.'}
             </div>
           ) : (
-            <div className="p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-6">
+            <div className="p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-5 sm:space-y-6">
               {/* Order Summary Header */}
               <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-zinc-200 dark:border-zinc-800">
                 <div>
@@ -478,11 +478,11 @@ export function AdminTracking() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-2 sm:flex flex-wrap items-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setReportOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>{t('reportBtnLabel')}</span>
@@ -491,39 +491,39 @@ export function AdminTracking() {
                   <button
                     type="button"
                     onClick={() => handleCopyTrackLink(selectedOrder)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{isAr ? 'نسخ رابط التتبع' : 'Copy Track Link'}</span>
+                    <span>{isAr ? 'نسخ الرابط' : 'Copy Link'}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => navigate(buildCustomerTrackPath(selectedOrder))}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>{isAr ? 'معاينة صفحة العميل' : 'Preview Tracker'}</span>
+                    <span>{isAr ? 'معاينة التتبع' : 'Preview'}</span>
                   </button>
 
                   <a
                     href={buildWhatsappTrackingUrl(selectedOrder)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
-                    <span>{isAr ? 'إرسال التحديث واتساب' : 'Send Update'}</span>
+                    <span>{isAr ? 'تحديث واتساب' : 'Send Update'}</span>
                   </a>
                 </div>
               </div>
 
               {/* Visual Progress Bar */}
-              <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-4">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-3 sm:mb-4">
                   {isAr ? 'مسار التتبع الظاهر للعميل' : 'Live Customer Tracking Progress'}
                 </p>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-5 gap-1 sm:gap-2">
                   {[
                     { idx: 0, label: t('trackStepConfirmed'), icon: ClipboardCheck },
                     { idx: 1, label: t('trackStepProcessing'), icon: Box },
@@ -535,9 +535,9 @@ export function AdminTracking() {
                     const reached = activeStep >= step.idx;
                     const current = activeStep === step.idx;
                     return (
-                      <div key={step.idx} className="flex flex-col items-center text-center gap-2">
+                      <div key={step.idx} className="flex flex-col items-center text-center gap-1.5 sm:gap-2">
                         <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors ${
+                          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border-2 transition-colors ${
                             current
                               ? 'border-zinc-950 dark:border-white text-zinc-950 shadow-sm'
                               : reached
@@ -546,10 +546,10 @@ export function AdminTracking() {
                           }`}
                           style={current ? { backgroundColor: 'var(--brand-accent)' } : undefined}
                         >
-                          <Icon className="w-4 h-4" />
+                          <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </div>
                         <span
-                          className={`text-[11px] leading-tight font-semibold ${
+                          className={`text-[10px] sm:text-[11px] leading-tight font-semibold ${
                             reached ? 'text-zinc-950 dark:text-white' : 'text-zinc-400 dark:text-zinc-500'
                           }`}
                         >

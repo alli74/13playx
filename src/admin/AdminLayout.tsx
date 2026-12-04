@@ -91,7 +91,7 @@ export function AdminLayout() {
 
   useEffect(() => {
     loadNotifications();
-  }, [activeMod]);
+  }, []);
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
@@ -163,7 +163,8 @@ export function AdminLayout() {
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
-          className="lg:hidden p-1.5 text-zinc-500"
+          aria-label="Close menu"
+          className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -181,7 +182,7 @@ export function AdminLayout() {
                 setActiveMod(item.key);
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 isActive
                   ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
                   : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:text-zinc-950 dark:hover:text-white'
@@ -198,7 +199,7 @@ export function AdminLayout() {
         <button
           type="button"
           onClick={() => navigate('/')}
-          className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+          className="w-full min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
         >
           <ExternalLink className="w-4 h-4" />
           <span>{t('adminViewStore')}</span>
@@ -206,7 +207,7 @@ export function AdminLayout() {
         <button
           type="button"
           onClick={logoutAdmin}
-          className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
+          className="w-full min-h-[42px] flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>{t('adminSignOut')}</span>
@@ -216,7 +217,7 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 flex">
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-100 flex overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen no-print">
         {sidebarContent}
@@ -225,37 +226,40 @@ export function AdminLayout() {
       {/* Mobile Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <div className="relative w-64 h-full z-10">{sidebarContent}</div>
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-[1px]" onClick={() => setSidebarOpen(false)} />
+          <div className="relative w-[82vw] max-w-[300px] h-full z-10 shadow-2xl">{sidebarContent}</div>
         </div>
       )}
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 dark:bg-zinc-950/95 backdrop-blur border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 h-14 sm:h-16 bg-white/95 dark:bg-zinc-950/95 backdrop-blur border-b border-zinc-200 dark:border-zinc-800 px-3.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 no-print">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900"
+              aria-label="Open menu"
+              className="lg:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 truncate">
-              <span>13PlayX</span>
-              <span>/</span>
-              <span className="font-semibold text-zinc-950 dark:text-white truncate">{t(currentLabelKey)}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 text-xs text-zinc-500 dark:text-zinc-400 min-w-0">
+              <span className="hidden sm:inline shrink-0">13PlayX</span>
+              <span className="hidden sm:inline shrink-0">/</span>
+              <span className="font-display font-bold text-sm sm:text-xs text-zinc-950 dark:text-white truncate">
+                {t(currentLabelKey)}
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Language Toggle */}
             <button
               type="button"
               onClick={toggleLang}
               aria-label={t('langSwitchAria')}
-              className="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 h-9 sm:h-9 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>{t('langSwitchBtn')}</span>
@@ -288,34 +292,37 @@ export function AdminLayout() {
               </button>
 
               {notifOpen && (
-                <div className="absolute end-0 mt-2 w-80 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl p-3 z-50">
-                  <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
-                    <span className="text-xs font-bold text-zinc-950 dark:text-white">{t('adminNotifications')}</span>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={markNotificationsRead}
-                        className="text-[11px] font-semibold text-zinc-500 hover:text-zinc-950 dark:hover:text-white cursor-pointer"
-                      >
-                        {t('adminMarkAllRead')}
-                      </button>
-                    )}
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+                  <div className="fixed sm:absolute top-15 sm:top-full sm:mt-2 inset-x-3 sm:inset-x-auto sm:end-0 sm:w-80 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xl p-3 z-50">
+                    <div className="flex items-center justify-between pb-2 border-b border-zinc-100 dark:border-zinc-800">
+                      <span className="text-xs font-bold text-zinc-950 dark:text-white">{t('adminNotifications')}</span>
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={markNotificationsRead}
+                          className="text-[11px] font-semibold text-zinc-500 hover:text-zinc-950 dark:hover:text-white cursor-pointer"
+                        >
+                          {t('adminMarkAllRead')}
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-64 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
+                      {notifications.length === 0 ? (
+                        <p className="py-6 text-center text-xs text-zinc-500">{t('adminNoNotifications')}</p>
+                      ) : (
+                        notifications.map((n) => (
+                          <div key={n.id} className="py-2.5 text-xs">
+                            <p className={`font-semibold ${n.is_read ? 'text-zinc-600 dark:text-zinc-400' : 'text-zinc-950 dark:text-white'}`}>
+                              {n.title}
+                            </p>
+                            <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">{n.message}</p>
+                          </div>
+                        ))
+                      )}
+                    </div>
                   </div>
-                  <div className="max-h-64 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
-                    {notifications.length === 0 ? (
-                      <p className="py-6 text-center text-xs text-zinc-500">{t('adminNoNotifications')}</p>
-                    ) : (
-                      notifications.map((n) => (
-                        <div key={n.id} className="py-2.5 text-xs">
-                          <p className={`font-semibold ${n.is_read ? 'text-zinc-600 dark:text-zinc-400' : 'text-zinc-950 dark:text-white'}`}>
-                            {n.title}
-                          </p>
-                          <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">{n.message}</p>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
+                </>
               )}
             </div>
 
@@ -329,8 +336,33 @@ export function AdminLayout() {
           </div>
         </header>
 
+        {/* Mobile 1-Tap Module Quick Strip */}
+        <div className="lg:hidden bg-white dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 px-3 py-2 overflow-x-auto no-scrollbar no-print">
+          <div className="flex items-center gap-1.5 w-max">
+            {permittedNav.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeMod === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setActiveMod(item.key)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-xs'
+                      : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t(item.labelKey)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Active Module Viewport */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto min-w-0">
           {renderModule()}
         </main>
       </div>

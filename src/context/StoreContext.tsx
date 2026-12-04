@@ -11,6 +11,9 @@ import type {
   StoreSettings,
 } from '../types';
 import { CustomOrderNoticeModal, type CustomOrderNoticeState } from '../components/CustomOrderNoticeModal';
+import { CartSidebarNotification } from '../components/CartSidebarNotification';
+import { applyRouteSeo } from '../utils/seo';
+import { trackPageView } from '../utils/analytics';
 
 export interface AdminUserSession {
   id: number;
@@ -23,6 +26,22 @@ export interface ToastMessage {
   id: string;
   type: 'success' | 'error' | 'info';
   text: string;
+}
+
+export interface CartNotificationItem {
+  id: string;
+  productId: number;
+  slug: string;
+  name: string;
+  image: string;
+  quantity: number;
+  unitPrice: number;
+  variantLabel?: string;
+}
+
+export interface AddToCartOptions {
+  openDrawer?: boolean;
+  silentNotification?: boolean;
 }
 
 interface StoreContextValue {
@@ -50,7 +69,15 @@ interface StoreContextValue {
   cartSubtotal: number;
   cartDrawerOpen: boolean;
   setCartDrawerOpen: (open: boolean) => void;
-  addToCart: (product: Product, quantity?: number, variantLabel?: string, variantDelta?: number) => void;
+  cartNotification: CartNotificationItem | null;
+  dismissCartNotification: () => void;
+  addToCart: (
+    product: Product,
+    quantity?: number,
+    variantLabel?: string,
+    variantDelta?: number,
+    options?: AddToCartOptions
+  ) => void;
   updateCartQuantity: (productId: number, variantLabel: string | undefined, quantity: number) => void;
   removeFromCart: (productId: number, variantLabel?: string) => void;
   clearCart: () => void;
@@ -81,6 +108,8 @@ const LANG_STORAGE_KEY = '13playx_lang_v2';
 
 function readStoredLang(): Lang {
   try {
+    const queryLang = new URLSearchParams(window.location.search).get('lang');
+    if (queryLang === 'ar' || queryLang === 'en') return queryLang;
     const raw = localStorage.getItem(LANG_STORAGE_KEY);
     return raw === 'ar' ? 'ar' : 'en';
   } catch {
@@ -123,6 +152,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [route, setRoute] = useState<string>(() => window.location.pathname + window.location.search);
   const [cart, setCart] = useState<CartItem[]>(readStoredCart);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [cartNotification, setCartNotification] = useState<CartNotificationItem | null>(null);
   const [wishlist, setWishlist] = useState<number[]>(readStoredWishlist);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [whatsappNotice, setWhatsappNotice] = useState<CustomOrderNoticeState | null>(null);
@@ -154,20 +184,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    const defaultArTitles = ['13PlayX | متجر المجسمات وتصميمات الألعاب', '13PlayX | متجر تصميمات الألعاب والمجسمات'];
-    const customTitle = settings?.seo?.metaTitle?.trim();
-    if (customTitle && (lang === 'ar' || !defaultArTitles.includes(customTitle))) {
-      document.title = customTitle;
-    } else if (lang === 'en') {
-      document.title = '13PlayX | Gaming Collectibles & Designer Figures';
-    } else {
-      document.title = '13PlayX | متجر المجسمات وتصميمات الألعاب';
-    }
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc && settings?.seo?.metaDescription) {
-      metaDesc.setAttribute('content', settings.seo.metaDescription);
-    }
-  }, [lang, settings]);
+    applyRouteSeo({
+      route,
+      lang,
+      loading,
+      settings,
+      categories,
+      products,
+      cmsPages,
+    });
+  }, [route, lang, loading, settings, categories, products, cmsPages]);
+
+  useEffect(() => {
+    if (loading) return;
+    trackPageView(route, document.title);
+  }, [route, loading]);
 
   const showToast = useCallback((text: string, type: ToastMessage['type'] = 'success') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -191,11 +222,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       if (data.settings?.appearance?.accentColor) {
         document.documentElement.style.setProperty('--brand-accent', data.settings.appearance.accentColor);
-      }
-      const defaultArTitles = ['13PlayX | متجر المجسمات وتصميمات الألعاب', '13PlayX | متجر تصميمات الألعاب والمجسمات'];
-      const customTitle = data.settings?.seo?.metaTitle?.trim();
-      if (customTitle && (document.documentElement.lang === 'ar' || !defaultArTitles.includes(customTitle))) {
-        document.title = customTitle;
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect to store server.');
@@ -243,11 +269,18 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [wishlist]);
 
   const addToCart = useCallback(
-    (product: Product, quantity = 1, variantLabel?: string, variantDelta = 0) => {
+    (
+      product: Product,
+      quantity = 1,
+      variantLabel?: string,
+      variantDelta = 0,
+      options?: AddToCartOptions
+    ) => {
       if (product.stock_quantity <= 0) {
         showToast(t('outOfStockError'), 'error');
         return;
       }
+      const addedQty = Math.min(product.stock_quantity, Math.max(1, quantity));
       const baseUnitPrice = (product.sale_price ?? product.regular_price) + variantDelta;
       setCart((prev) => {
         const idx = prev.findIndex(
@@ -255,7 +288,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         );
         if (idx >= 0) {
           const updated = [...prev];
-          const nextQty = Math.min(product.stock_quantity, updated[idx].quantity + quantity);
+          const nextQty = Math.min(product.stock_quantity, updated[idx].quantity + addedQty);
           updated[idx] = { ...updated[idx], quantity: nextQty, unitPrice: baseUnitPrice, maxStock: product.stock_quantity };
           return updated;
         }
@@ -270,16 +303,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             unitPrice: baseUnitPrice,
             regularPrice: product.regular_price + variantDelta,
             variantLabel,
-            quantity: Math.min(product.stock_quantity, quantity),
+            quantity: addedQty,
             maxStock: product.stock_quantity,
           },
         ];
       });
-      setCartDrawerOpen(true);
-      showToast(`${t('addedToCartPrefix')} ${product.name} ${t('addedToCartSuffix')}`);
+      if (options?.openDrawer) {
+        setCartNotification(null);
+        setCartDrawerOpen(true);
+      } else if (!options?.silentNotification) {
+        setCartNotification({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          productId: product.id,
+          slug: product.slug,
+          name: product.name,
+          image: product.main_image,
+          quantity: addedQty,
+          unitPrice: baseUnitPrice,
+          variantLabel,
+        });
+      }
     },
     [showToast, t]
   );
+
+  const dismissCartNotification = useCallback(() => {
+    setCartNotification(null);
+  }, []);
 
   const updateCartQuantity = useCallback((productId: number, variantLabel: string | undefined, quantity: number) => {
     setCart((prev) =>
@@ -361,6 +411,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cartSubtotal,
         cartDrawerOpen,
         setCartDrawerOpen,
+        cartNotification,
+        dismissCartNotification,
         addToCart,
         updateCartQuantity,
         removeFromCart,
@@ -378,13 +430,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
       <CustomOrderNoticeModal notice={whatsappNotice} lang={lang} onClose={() => setWhatsappNotice(null)} />
-      {/* Non-intrusive Toast Stack */}
-      <div className="fixed bottom-4 end-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0">
+      <CartSidebarNotification />
+      {/* Non-intrusive Toast Stack (top-end below header so bottom CTAs are never covered) */}
+      <div className="fixed top-20 end-4 z-[90] flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2rem)] sm:w-full">
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto px-4 py-3 rounded-lg border text-sm font-medium shadow-lg transition-all duration-200 ${
+            className={`pointer-events-auto px-4 py-3 rounded-xl border text-sm font-medium shadow-xl transition-studio ${
               toast.type === 'error'
                 ? 'bg-red-950 text-red-50 border-red-800'
                 : toast.type === 'info'
@@ -394,13 +447,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           >
             <div className="flex items-center justify-between gap-3">
               <span>{toast.text}</span>
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{
-                  backgroundColor:
-                    toast.type === 'error' ? '#EF4444' : toast.type === 'info' ? '#A1A1AA' : 'var(--brand-accent)',
-                }}
-              />
             </div>
           </div>
         ))}

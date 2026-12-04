@@ -52,6 +52,12 @@ export function OrderReportModal({
     if (downloading) return;
     setDownloading(true);
     try {
+      if (sheetRef.current) {
+        await exportOrderElementToPdf(sheetRef.current, order.order_number);
+        showToast(t('reportPdfReadyToast'));
+        return;
+      }
+
       if (order.pdf_report_url && adminToken) {
         const res = await apiFetch(order.pdf_report_url, {
           headers: { Authorization: `Bearer ${adminToken}` },
@@ -67,13 +73,7 @@ export function OrderReportModal({
           a.remove();
           URL.revokeObjectURL(url);
           showToast(t('reportPdfReadyToast'));
-          return;
         }
-      }
-
-      if (sheetRef.current) {
-        await exportOrderElementToPdf(sheetRef.current, order.order_number);
-        showToast(t('reportPdfReadyToast'));
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'PDF export failed', 'error');

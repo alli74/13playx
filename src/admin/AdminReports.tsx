@@ -74,10 +74,10 @@ export function AdminReports() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">Reports & Analytics</h1>
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">Reports & Analytics</h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Filter business metrics by date range and export live CSV spreadsheets.
           </p>
@@ -86,7 +86,7 @@ export function AdminReports() {
           type="button"
           disabled={activeRows.length === 0}
           onClick={downloadCsv}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer disabled:opacity-40"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer disabled:opacity-40 shrink-0"
           style={{ backgroundColor: 'var(--brand-accent)' }}
         >
           <Download className="w-4 h-4" />
@@ -95,51 +95,82 @@ export function AdminReports() {
       </div>
 
       {/* Filters & Report Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-        <div className="flex flex-wrap gap-1">
-          {(
-            [
-              ['sales', 'Sales'],
-              ['orders', 'Orders'],
-              ['products', 'Best Sellers'],
-              ['customers', 'Customers'],
-              ['inventory', 'Inventory'],
-              ['payments', 'Payments'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                tab === key
-                  ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div className="overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1 w-max">
+            {(
+              [
+                ['sales', 'Sales'],
+                ['orders', 'Orders'],
+                ['products', 'Best Sellers'],
+                ['customers', 'Customers'],
+                ['inventory', 'Inventory'],
+                ['payments', 'Payments'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                  tab === key
+                    ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 text-xs">
           <input
             type="date"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
-            className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white"
+            className="w-full sm:w-auto h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white"
           />
-          <span className="text-zinc-400">→</span>
           <input
             type="date"
             value={to}
             onChange={(e) => setTo(e.target.value)}
-            className="h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white"
+            className="w-full sm:w-auto h-9 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white"
           />
         </div>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      {/* Mobile Cards View */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            Loading analytics report...
+          </div>
+        ) : activeRows.length === 0 ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            No records found for this report in the selected period.
+          </div>
+        ) : (
+          activeRows.map((row, idx) => (
+            <div
+              key={idx}
+              className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2 text-xs"
+            >
+              {Object.entries(row).map(([col, val]) => (
+                <div key={col} className="flex items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800/70 pb-1.5 last:border-0 last:pb-0">
+                  <span className="capitalize text-zinc-500">{col.replace(/_/g, ' ')}</span>
+                  <span className="font-semibold tabular-nums text-zinc-950 dark:text-white text-end">
+                    {val === null || val === undefined ? '-' : String(val)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
         <div className="overflow-x-auto">
           {loading ? (
             <div className="p-12 text-center text-xs text-zinc-500">Loading analytics report...</div>

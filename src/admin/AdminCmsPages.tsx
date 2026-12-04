@@ -113,18 +113,18 @@ export function AdminCmsPages() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">Content Pages (CMS)</h1>
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">Content Pages (CMS)</h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Edit About Us, Contact Us, Privacy Policy, Terms & Conditions, Shipping Policy, Return Policy, or create new pages.
+            Edit About Us, Contact Us, Privacy Policy, Terms, Shipping, Returns, or custom pages.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setNewPageOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer"
+          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer min-h-[44px]"
           style={{ backgroundColor: 'var(--brand-accent)' }}
         >
           <Plus className="w-4 h-4" />
@@ -135,14 +135,14 @@ export function AdminCmsPages() {
       {loading ? (
         <div className="h-72 rounded-xl bg-zinc-200 dark:bg-zinc-800 animate-pulse" />
       ) : (
-        <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-3 space-y-1 p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div className="grid lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+          <div className="lg:col-span-3 flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar p-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             {pages.map((p) => (
               <button
                 key={p.slug}
                 type="button"
                 onClick={() => setActiveSlug(p.slug)}
-                className={`w-full text-left px-3.5 py-2.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                className={`shrink-0 lg:shrink lg:w-full text-left px-3.5 py-2.5 rounded-lg text-xs font-semibold cursor-pointer min-h-[44px] ${
                   activeSlug === p.slug
                     ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
                     : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
@@ -157,14 +157,14 @@ export function AdminCmsPages() {
           {current && (
             <form
               onSubmit={handleSave}
-              className="lg:col-span-9 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4 text-xs"
+              className="lg:col-span-9 p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4 text-xs"
             >
-              <div className="flex items-center justify-between gap-3 pb-2 border-b border-zinc-100 dark:border-zinc-800">
-                <span className="font-mono text-zinc-500">/page/{current.slug}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-100 dark:border-zinc-800">
+                <span className="font-mono text-zinc-500 break-all">/page/{current.slug}</span>
                 <button
                   type="button"
                   onClick={() => navigate(`/page/${current.slug}`)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:underline cursor-pointer min-h-[36px]"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>View Live Page</span>
@@ -196,14 +196,14 @@ export function AdminCmsPages() {
                 <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Header Image (Optional)
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={current.hero_image_url}
                     onChange={(e) => updateField('hero_image_url', e.target.value)}
-                    className="flex-1 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                    className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                   />
-                  <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
+                  <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center justify-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload</span>
                     <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
@@ -225,7 +225,7 @@ export function AdminCmsPages() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer"
+                  className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer min-h-[42px]"
                   style={{ backgroundColor: 'var(--brand-accent)' }}
                 >
                   <Save className="w-4 h-4" />
@@ -238,14 +238,19 @@ export function AdminCmsPages() {
       )}
 
       {newPageOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleCreatePage}
-            className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4 text-xs"
+            className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 text-xs"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-white">Create New CMS Page</h2>
-              <button type="button" onClick={() => setNewPageOpen(false)} className="text-zinc-500 cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setNewPageOpen(false)}
+                className="p-1.5 -mr-1.5 text-zinc-500 cursor-pointer"
+                aria-label="Close modal"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, Clock, CornerDownLeft, FolderOpen, Search, ShoppingBag, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, Clock, CornerDownLeft, FolderOpen, Search, ShoppingBag, Trash2, TrendingUp, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { ResilientImage } from './ResilientImage';
 import { getLocalizedCategoryText, getLocalizedProductText } from '../i18n';
@@ -256,8 +256,8 @@ export function SearchOverlay({
             {/* Keyword & Letter Suggestions */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-zinc-700" />
+                <p className="text-xs font-bold text-zinc-500 tracking-wide flex items-center gap-1.5">
+                  <TrendingUp className="w-3.5 h-3.5 text-zinc-700" />
                   <span>{hasQuery ? t('searchSuggestionsTitle') : t('searchTrendingTitle')}</span>
                 </p>
               </div>

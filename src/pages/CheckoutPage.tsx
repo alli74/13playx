@@ -227,18 +227,18 @@ export function CheckoutPage({ onOrderCreated }: { onOrderCreated: (order: Order
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="pb-6 border-b border-zinc-200 mb-8">
-        <h1 className="font-display text-3xl font-extrabold text-zinc-950 tracking-tight">{t('checkoutTitle')}</h1>
-        <p className="text-sm text-zinc-500 mt-1">{t('checkoutSub')}</p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+      <div className="pb-5 border-b border-zinc-200 mb-6 sm:mb-8">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">{t('checkoutTitle')}</h1>
+        <p className="text-xs sm:text-sm text-zinc-500 mt-1">{t('checkoutSub')}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      <form onSubmit={handleSubmit} className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-start">
         {/* Left: Customer & Payment */}
-        <div className="lg:col-span-7 space-y-8">
+        <div className="lg:col-span-7 space-y-6">
           {/* Customer Details */}
-          <section className="p-6 rounded-2xl border border-zinc-200 bg-white space-y-4">
-            <h2 className="font-display text-lg font-bold text-zinc-950">{t('step1Title')}</h2>
+          <section className="p-4 sm:p-6 rounded-2xl border border-zinc-200 bg-white space-y-4">
+            <h2 className="font-display text-base sm:text-lg font-bold text-zinc-950">{t('step1Title')}</h2>
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -329,7 +329,7 @@ export function CheckoutPage({ onOrderCreated }: { onOrderCreated: (order: Order
           </section>
 
           {/* Payment Method Selection */}
-          <section className="p-6 rounded-2xl border border-zinc-200 bg-white space-y-5">
+          <section className="p-4 sm:p-6 rounded-2xl border border-zinc-200 bg-white space-y-5">
             <h2 className="font-display text-lg font-bold text-zinc-950">{t('step2Title')}</h2>
 
             <div className="grid sm:grid-cols-2 gap-3">
@@ -430,7 +430,7 @@ export function CheckoutPage({ onOrderCreated }: { onOrderCreated: (order: Order
             </div>
 
             {paymentMethod === 'instapay' && (
-              <div className="p-5 rounded-xl bg-zinc-950 text-white space-y-4">
+              <div className="p-4 sm:p-5 rounded-xl bg-zinc-950 text-white space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
                   <div className="space-y-1">
                     <p className="text-xs text-zinc-400">
@@ -451,13 +451,13 @@ export function CheckoutPage({ onOrderCreated }: { onOrderCreated: (order: Order
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 space-y-4">
+                <div className="p-3.5 sm:p-4 rounded-xl bg-zinc-900 border border-zinc-800 space-y-4">
                   <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
                     <div className="bg-white p-2.5 rounded-xl shrink-0 shadow-sm">
                       <img
                         src={safeInstapayQrUrl}
                         alt="InstaPay QR Code"
-                        className="w-36 h-36 sm:w-40 sm:h-40 object-contain rounded-lg"
+                        className="w-32 h-32 sm:w-40 sm:h-40 object-contain rounded-lg"
                       />
                     </div>
 
@@ -578,7 +578,7 @@ export function CheckoutPage({ onOrderCreated }: { onOrderCreated: (order: Order
         </div>
 
         {/* Right: Order Summary */}
-        <aside className="lg:col-span-5 p-6 rounded-2xl border border-zinc-200 bg-zinc-50 space-y-5 lg:sticky lg:top-24">
+        <aside className="lg:col-span-5 p-4 sm:p-6 rounded-2xl border border-zinc-200 bg-zinc-50 space-y-5 lg:sticky lg:top-24">
           <h2 className="font-display text-lg font-bold text-zinc-950">{t('orderSummaryTitle')}</h2>
 
           <div className="divide-y divide-zinc-200 max-h-80 overflow-y-auto pe-1">

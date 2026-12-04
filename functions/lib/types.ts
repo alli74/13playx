@@ -1,7 +1,11 @@
 export interface Env {
   DB?: D1Database;
+  ASSETS?: Fetcher;
   SESSION_SECRET?: string;
   ADMIN_PASSCODE?: string;
+  CANONICAL_ORIGIN?: string;
+  GSC_VERIFICATION?: string;
+  BING_VERIFICATION?: string;
 }
 
 export type AdminRole = 'super_admin' | 'admin' | 'order_manager' | 'product_manager';

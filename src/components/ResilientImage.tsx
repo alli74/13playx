@@ -5,9 +5,23 @@ interface ResilientImageProps {
   src?: string | null;
   alt: string;
   className?: string;
+  loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  decoding?: 'async' | 'sync' | 'auto';
+  width?: number;
+  height?: number;
 }
 
-export function ResilientImage({ src, alt, className = '' }: ResilientImageProps) {
+export function ResilientImage({
+  src,
+  alt,
+  className = '',
+  loading = 'lazy',
+  fetchPriority = 'auto',
+  decoding = 'async',
+  width,
+  height,
+}: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
@@ -26,7 +40,11 @@ export function ResilientImage({ src, alt, className = '' }: ResilientImageProps
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={loading}
+      fetchPriority={fetchPriority}
+      decoding={decoding}
+      width={width}
+      height={height}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

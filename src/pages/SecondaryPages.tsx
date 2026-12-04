@@ -17,6 +17,7 @@ import { apiFetch } from '../lib/localApi';
 import { ProductCard } from '../components/ProductCard';
 import { ResilientImage } from '../components/ResilientImage';
 import { getGovernorateLabel, getLocalizedCmsPage, getOrderStatusLabel, getPaymentStatusLabel } from '../i18n';
+import { getPolicyFaqItems } from '../utils/seo';
 import type { CmsPage, Order, OrderStatus } from '../types';
 
 function getTrackerStep(status: OrderStatus): number {
@@ -107,9 +108,9 @@ export function TrackOrderPage() {
   ];
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 lg:py-16 space-y-6">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16 space-y-6">
       {/* Lookup Card */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-zinc-200 bg-white space-y-6">
+      <div className="p-4 sm:p-8 rounded-2xl border border-zinc-200 bg-white space-y-5 sm:space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0">
             <PackageSearch className="w-5 h-5" />
@@ -151,7 +152,7 @@ export function TrackOrderPage() {
 
       {/* Live Tracking Result */}
       {order && (
-        <div className="p-6 sm:p-8 rounded-2xl border border-zinc-200 bg-white space-y-7">
+        <div className="p-4 sm:p-8 rounded-2xl border border-zinc-200 bg-white space-y-6 sm:space-y-7">
           {/* Status Header */}
           <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-zinc-200">
             <div>
@@ -179,15 +180,15 @@ export function TrackOrderPage() {
             </div>
           ) : (
             <div className="py-2">
-              <div className="grid grid-cols-5 gap-2 relative">
+              <div className="grid grid-cols-5 gap-1 sm:gap-2 relative">
                 {steps.map((step) => {
                   const Icon = step.icon;
                   const reached = stepIndex >= step.idx;
                   const isCurrent = stepIndex === step.idx;
                   return (
-                    <div key={step.idx} className="flex flex-col items-center text-center gap-2.5">
+                    <div key={step.idx} className="flex flex-col items-center text-center gap-2">
                       <div
-                        className={`w-11 h-11 rounded-full flex items-center justify-center border-2 transition-all ${
+                        className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center border-2 transition-all ${
                           isCurrent
                             ? 'border-zinc-950 text-zinc-950 shadow-sm scale-105'
                             : reached
@@ -196,10 +197,10 @@ export function TrackOrderPage() {
                         }`}
                         style={isCurrent ? { backgroundColor: 'var(--brand-accent)' } : undefined}
                       >
-                        <Icon className="w-5 h-5" />
+                        <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
                       </div>
                       <span
-                        className={`text-[11px] sm:text-xs font-semibold leading-tight ${
+                        className={`text-[10px] sm:text-xs font-semibold leading-tight ${
                           reached ? 'text-zinc-950' : 'text-zinc-400'
                         }`}
                       >
@@ -286,22 +287,50 @@ export function TrackOrderPage() {
               </div>
             </div>
 
-            {/* Destination & Payment */}
+            {/* Destination, Customer Contact & Payment */}
             <div className="space-y-4 text-xs">
-              <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+              <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2.5">
                 <div>
                   <p className="text-zinc-500">{t('deliveryAddressLabel')}</p>
-                  <p className="font-semibold text-zinc-950 mt-0.5">{order.customer_name}</p>
+                  <p className="font-bold text-zinc-950 mt-0.5">{order.customer_name}</p>
                   <p className="text-zinc-700 mt-0.5">
                     {order.address}, {order.city}, {getGovernorateLabel(order.governorate, lang)}
                   </p>
                 </div>
+
+                <div className="pt-2 border-t border-zinc-200 grid grid-cols-2 gap-2 tabular-nums">
+                  <div>
+                    <span className="text-zinc-500 block">{t('phonePlaceholder')}</span>
+                    <a href={`tel:${order.phone}`} className="font-mono font-semibold text-zinc-950 hover:underline">
+                      {order.phone}
+                    </a>
+                  </div>
+                  <div>
+                    <span className="text-zinc-500 block">WhatsApp</span>
+                    <span className="font-mono font-semibold text-zinc-950">{order.whatsapp || order.phone}</span>
+                  </div>
+                </div>
+
+                {order.notes && (
+                  <div className="pt-2 border-t border-zinc-200">
+                    <span className="text-zinc-500 block">{t('notesLabel')}</span>
+                    <p className="text-amber-800 font-medium mt-0.5">{order.notes}</p>
+                  </div>
+                )}
+
                 <div className="pt-2 border-t border-zinc-200 flex items-center justify-between">
                   <span className="text-zinc-500">{t('paymentMethodLabel')}</span>
                   <span className="font-semibold text-zinc-950 uppercase">
                     {order.payment_method} ({getPaymentStatusLabel(order.payment_status, lang)})
                   </span>
                 </div>
+
+                {order.transaction_ref && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-zinc-500">{t('transactionRefLabel')}</span>
+                    <span className="font-mono font-semibold text-zinc-950">{order.transaction_ref}</span>
+                  </div>
+                )}
               </div>
 
               <button
@@ -341,7 +370,7 @@ export function TrackOrderPage() {
                       <div className="min-w-0">
                         <p className="font-semibold text-zinc-950 truncate">{item.product_name}</p>
                         <p className="text-[11px] text-zinc-500 tabular-nums">
-                          {item.product_sku} / {t('qtyShort')} {item.quantity}
+                          {item.product_sku} / {item.unit_price.toLocaleString()} {t('currency')} × {item.quantity}
                           {item.variant_label ? ` / ${item.variant_label}` : ''}
                         </p>
                       </div>
@@ -354,6 +383,77 @@ export function TrackOrderPage() {
               </div>
             </div>
           )}
+
+          {/* Complete Financial Breakdown & Deposit Summary */}
+          {(() => {
+            const isFull = order.payment_plan === 'full_100';
+            const dueNow =
+              typeof order.amount_due_now === 'number' && order.amount_due_now > 0
+                ? order.amount_due_now
+                : isFull
+                ? order.total_amount
+                : Math.round(order.total_amount * 0.5);
+            const remaining = Math.max(0, order.total_amount - dueNow);
+
+            return (
+              <div className="grid sm:grid-cols-2 gap-4 text-xs tabular-nums">
+                <div className="p-4 rounded-xl bg-zinc-950 text-white space-y-2.5 flex flex-col justify-between">
+                  <div>
+                    <p className="text-[11px] font-bold" style={{ color: 'var(--brand-accent)' }}>
+                      {isFull ? t('paymentPlanFullTitle') : t('paymentPlanDepositTitle')}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800">
+                    <div>
+                      <span className="text-[11px] text-zinc-400 block">
+                        {isFull ? t('paymentPlanFullTitle') : t('customNoticeDepositLabel')}
+                      </span>
+                      <span className="text-base font-extrabold" style={{ color: 'var(--brand-accent)' }}>
+                        {dueNow.toLocaleString()} {t('currency')}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-zinc-400 block">{t('customNoticeRemainingLabel')}</span>
+                      <span className="text-base font-extrabold text-white">
+                        {remaining === 0 ? t('remainingOnDeliveryZero') : `${remaining.toLocaleString()} ${t('currency')}`}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+                  <div className="flex justify-between text-zinc-600">
+                    <span>{t('productsSubtotal')}</span>
+                    <span className="font-semibold text-zinc-950">
+                      {order.subtotal.toLocaleString()} {t('currency')}
+                    </span>
+                  </div>
+                  {order.discount_amount > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-semibold">
+                      <span>
+                        {t('couponDiscount')} {order.coupon_code ? `(${order.coupon_code})` : ''}
+                      </span>
+                      <span>
+                        -{order.discount_amount.toLocaleString()} {t('currency')}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-zinc-600">
+                    <span>{t('shippingLabel')}</span>
+                    <span className="font-semibold text-zinc-950">
+                      {order.shipping_cost === 0 ? t('freeLabel') : `${order.shipping_cost.toLocaleString()} ${t('currency')}`}
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-zinc-200 flex justify-between text-sm font-extrabold text-zinc-950">
+                    <span>{t('totalAmountLabel')}</span>
+                    <span>
+                      {order.total_amount.toLocaleString()} {t('currency')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
     </div>
@@ -365,16 +465,16 @@ export function WishlistPage() {
   const saved = products.filter((p) => wishlist.includes(p.id));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="pb-6 border-b border-zinc-200 mb-8">
-        <h1 className="font-display text-3xl font-extrabold text-zinc-950">{t('wishlistTitle')}</h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div className="pb-5 sm:pb-6 border-b border-zinc-200 mb-6 sm:mb-8">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-zinc-950">{t('wishlistTitle')}</h1>
         <p className="text-sm text-zinc-500 mt-1 tabular-nums">
           {saved.length} {t('savedItemsCount')}
         </p>
       </div>
 
       {saved.length === 0 ? (
-        <div className="py-16 text-center rounded-2xl border border-zinc-200 bg-zinc-50">
+        <div className="py-14 sm:py-16 px-4 text-center rounded-2xl border border-zinc-200 bg-zinc-50">
           <h2 className="font-display text-xl font-bold text-zinc-950">{t('wishlistEmptyTitle')}</h2>
           <p className="text-sm text-zinc-500 mt-1">{t('wishlistEmptySub')}</p>
           <button
@@ -386,7 +486,7 @@ export function WishlistPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-6">
           {saved.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -396,19 +496,30 @@ export function WishlistPage() {
   );
 }
 
+const cmsPageCache = new Map<string, CmsPage>();
+
 export function CmsPageView({ slug }: { slug: string }) {
-  const [page, setPage] = useState<CmsPage | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState<CmsPage | null>(() => cmsPageCache.get(slug) || null);
+  const [loading, setLoading] = useState(!cmsPageCache.has(slug));
   const { navigate, lang, t } = useStore();
 
   useEffect(() => {
+    const cached = cmsPageCache.get(slug);
+    if (cached) {
+      setPage(cached);
+      setLoading(false);
+      return;
+    }
+
     let active = true;
     const load = async () => {
       setLoading(true);
       try {
         const res = await apiFetch(`/api/store/pages/${encodeURIComponent(slug)}`);
         if (res.ok && active) {
-          setPage(await res.json());
+          const data: CmsPage = await res.json();
+          cmsPageCache.set(slug, data);
+          setPage(data);
         } else if (active) {
           setPage(null);
         }
@@ -448,25 +559,99 @@ export function CmsPageView({ slug }: { slug: string }) {
   }
 
   const localizedPage = getLocalizedCmsPage(page, lang);
+  const faqItems = getPolicyFaqItems(page.slug, lang);
+
+  const renderMarkdownBlocks = (markdown: string) => {
+    const paragraphs = markdown
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+    return paragraphs.map((block, idx) => {
+      if (block.startsWith('### ')) {
+        return (
+          <h3 key={idx} className="font-display text-lg font-bold text-zinc-950 pt-2">
+            {block.slice(4).trim()}
+          </h3>
+        );
+      }
+      if (block.startsWith('## ') || block.startsWith('# ')) {
+        const text = block.startsWith('## ') ? block.slice(3).trim() : block.slice(2).trim();
+        return (
+          <h2 key={idx} className="font-display text-xl sm:text-2xl font-bold text-zinc-950 pt-3">
+            {text}
+          </h2>
+        );
+      }
+      const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (lines.length > 0 && lines.every((l) => l.startsWith('- ') || l.startsWith('* '))) {
+        return (
+          <ul key={idx} className="list-disc ps-5 space-y-2 text-zinc-700">
+            {lines.map((l, liIdx) => (
+              <li key={liIdx}>{l.slice(2).trim()}</li>
+            ))}
+          </ul>
+        );
+      }
+      return (
+        <p key={idx} className="text-base text-zinc-700 leading-relaxed whitespace-pre-line">
+          {block}
+        </p>
+      );
+    });
+  };
+
+  const spaLink = (to: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigate(to);
+  };
 
   return (
-    <article className="max-w-4xl mx-auto px-4 sm:px-6 py-12 lg:py-16 space-y-8">
-      <div className="space-y-3 border-b border-zinc-200 pb-6">
-        <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
+    <article className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-16 space-y-6 sm:space-y-8">
+      <header className="space-y-3 border-b border-zinc-200 pb-5 sm:pb-6">
+        <nav aria-label="Breadcrumb" className="text-xs text-zinc-500 flex items-center gap-2">
+          <a href="/" onClick={spaLink('/')} className="hover:text-zinc-950">
+            {t('navHome')}
+          </a>
+          <span aria-hidden="true">/</span>
+          <span className="text-zinc-900 font-semibold">{localizedPage.title}</span>
+        </nav>
+        <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
           {localizedPage.title}
         </h1>
-        {localizedPage.subtitle && <p className="text-base text-zinc-600">{localizedPage.subtitle}</p>}
-      </div>
+        {localizedPage.subtitle && <p className="text-sm sm:text-base text-zinc-600">{localizedPage.subtitle}</p>}
+      </header>
 
       {page.hero_image_url && (
         <div className="aspect-[16/9] rounded-2xl overflow-hidden border border-zinc-200 bg-zinc-100">
-          <ResilientImage src={page.hero_image_url} alt={localizedPage.title} className="w-full h-full object-cover" />
+          <ResilientImage
+            src={page.hero_image_url}
+            alt={`${localizedPage.title} — 13PlayX`}
+            loading="eager"
+            fetchPriority="high"
+            className="w-full h-full object-cover"
+          />
         </div>
       )}
 
-      <div className="text-base text-zinc-700 leading-relaxed whitespace-pre-line space-y-4">
-        {localizedPage.body_markdown}
-      </div>
+      <section className="space-y-4 sm:space-y-5">{renderMarkdownBlocks(localizedPage.body_markdown)}</section>
+
+      {faqItems.length > 0 && (
+        <section className="pt-6 sm:pt-8 border-t border-zinc-200 space-y-4">
+          <h2 className="font-display text-xl sm:text-2xl font-extrabold text-zinc-950">
+            {lang === 'ar' ? 'الأسئلة الشائعة' : 'Frequently Asked Questions'}
+          </h2>
+          <div className="space-y-3">
+            {faqItems.map((faq, idx) => (
+              <div key={idx} className="p-4 sm:p-5 rounded-2xl border border-zinc-200 bg-zinc-50/70 space-y-2">
+                <h3 className="font-display text-base font-bold text-zinc-950">{faq.question}</h3>
+                <p className="text-sm text-zinc-700 leading-relaxed">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

@@ -75,10 +75,12 @@ export function AdminUsers() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">Users & Role Permissions</h1>
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">
+            Users & Role Permissions
+          </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Create staff accounts with scoped access: Super Admin, Admin, Order Manager, or Product Manager.
           </p>
@@ -88,7 +90,7 @@ export function AdminUsers() {
           onClick={() =>
             setEditing({ name: '', email: '', role: 'order_manager', password: '', is_active: 1 })
           }
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer shrink-0"
           style={{ backgroundColor: 'var(--brand-accent)' }}
         >
           <Plus className="w-4 h-4" />
@@ -96,7 +98,77 @@ export function AdminUsers() {
         </button>
       </div>
 
-      <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+      {/* Mobile Staff Cards */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            Loading staff accounts...
+          </div>
+        ) : users.length === 0 ? (
+          <div className="p-8 text-center rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-500">
+            No staff user accounts created yet. You are currently signed in with the master passcode.
+          </div>
+        ) : (
+          users.map((u) => (
+            <div
+              key={u.id}
+              className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-display font-bold text-sm text-zinc-950 dark:text-white flex items-center gap-1.5">
+                    <Shield className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    <span className="truncate">{u.name}</span>
+                  </p>
+                  <p className="font-mono text-[11px] text-zinc-500 truncate mt-0.5">{u.email}</p>
+                </div>
+                <span className={u.is_active ? 'text-emerald-600 font-semibold shrink-0' : 'text-zinc-400 shrink-0'}>
+                  {u.is_active ? 'Active' : 'Disabled'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+                <span className="capitalize font-semibold text-zinc-800 dark:text-zinc-200">
+                  {u.role.replace(/_/g, ' ')}
+                </span>
+                <span className="font-mono">{u.last_login_at ? u.last_login_at.slice(0, 16) : 'Never logged in'}</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setEditing({
+                      id: u.id,
+                      name: u.name,
+                      email: u.email,
+                      role: u.role,
+                      password: '',
+                      is_active: u.is_active,
+                    })
+                  }
+                  className="flex-1 h-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>Edit</span>
+                </button>
+                {u.id !== adminUser?.id && (
+                  <button
+                    type="button"
+                    onClick={() => setDeleteTarget(u)}
+                    className="h-9 px-3 rounded-lg border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
@@ -181,10 +253,10 @@ export function AdminUsers() {
       </div>
 
       {editing && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <form
             onSubmit={handleSave}
-            className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4 text-xs"
+            className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 text-xs"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-white">

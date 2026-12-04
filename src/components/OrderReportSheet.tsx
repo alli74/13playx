@@ -40,11 +40,12 @@ export function OrderReportSheet({
         JsBarcode(barcodeRef.current, order.order_number, {
           format: 'CODE128',
           displayValue: true,
-          fontSize: 12,
+          fontSize: 16,
+          fontOptions: 'bold',
           font: 'JetBrains Mono, monospace',
-          width: 1.7,
-          height: 44,
-          margin: 0,
+          width: 2.7,
+          height: 84,
+          margin: 8,
           background: '#ffffff',
           lineColor: '#09090b',
         });
@@ -55,8 +56,8 @@ export function OrderReportSheet({
 
     let active = true;
     QRCode.toDataURL(qrPayload, {
-      width: 240,
-      margin: 1,
+      width: 520,
+      margin: 2,
       errorCorrectionLevel: 'M',
       color: { dark: '#09090b', light: '#ffffff' },
     })
@@ -178,34 +179,55 @@ export function OrderReportSheet({
         </div>
       </div>
 
-      {/* Scannable Barcode & Complete-Order QR Code Section */}
+      {/* Large Scannable Barcode & Complete-Order QR Code Section */}
       <div
         style={{
           padding: '20px 28px',
           backgroundColor: '#fafafa',
           borderBottom: '1px solid #e4e4e7',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '24px',
+          display: 'grid',
+          gridTemplateColumns: '1.25fr 0.75fr',
+          alignItems: 'stretch',
+          gap: '18px',
         }}
       >
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#52525b', marginBottom: '8px' }}>
-            {t('reportBarcodeHint')}
+        <div
+          style={{
+            padding: '14px 16px',
+            backgroundColor: '#ffffff',
+            border: '2px solid #18181b',
+            borderRadius: '12px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+            <span style={{ fontSize: '12px', fontWeight: 800, color: '#09090b' }}>{t('reportBarcodeHint')}</span>
+            <span
+              style={{
+                fontSize: '11px',
+                fontFamily: 'JetBrains Mono, monospace',
+                fontWeight: 700,
+                color: '#52525b',
+              }}
+            >
+              CODE-128
+            </span>
           </div>
           <div
             style={{
-              display: 'inline-block',
-              padding: '10px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '6px 4px',
               backgroundColor: '#ffffff',
-              border: '1px solid #e4e4e7',
-              borderRadius: '8px',
+              overflow: 'hidden',
             }}
           >
-            <svg ref={barcodeRef} />
+            <svg ref={barcodeRef} style={{ width: '100%', maxWidth: '410px', height: 'auto', display: 'block' }} />
           </div>
-          <div style={{ fontSize: '11px', color: '#52525b', marginTop: '8px', lineHeight: 1.5 }}>
+          <div style={{ fontSize: '11px', color: '#52525b', marginTop: '6px', lineHeight: 1.5 }}>
             {t('reportQrHint')}
           </div>
         </div>
@@ -213,29 +235,30 @@ export function OrderReportSheet({
         <div
           style={{
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
-            gap: '14px',
-            padding: '10px 14px',
+            justifyContent: 'center',
+            gap: '8px',
+            padding: '14px',
             backgroundColor: '#ffffff',
-            border: '1px solid #e4e4e7',
-            borderRadius: '10px',
+            border: '2px solid #18181b',
+            borderRadius: '12px',
+            textAlign: 'center',
           }}
         >
           {qrDataUrl && (
             <img
               src={qrDataUrl}
               alt={`QR ${order.order_number}`}
-              style={{ width: '98px', height: '98px', display: 'block' }}
+              style={{ width: '164px', height: '164px', display: 'block', imageRendering: 'pixelated' }}
             />
           )}
-          <div style={{ maxWidth: '170px', fontSize: '11px', color: '#3f3f46', lineHeight: 1.5 }}>
-            <div style={{ fontWeight: 800, color: '#09090b', marginBottom: '3px' }}>QR Order Pass</div>
-            <div>{order.customer_name}</div>
-            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '10px', color: '#52525b' }}>
-              {order.total_amount.toLocaleString()} {currency}
+          <div style={{ fontSize: '11px', color: '#3f3f46', lineHeight: 1.4 }}>
+            <div style={{ fontWeight: 800, color: '#09090b', fontSize: '12px' }}>
+              {isAr ? 'امسح لعرض الطلب بالكامل' : 'Scan for Complete Order'}
             </div>
-            <div style={{ fontSize: '10px', color: '#059669', fontWeight: 700, marginTop: '2px' }}>
-              {isFullPayment ? t('paymentPlanFullTitle') : t('paymentPlanDepositTitle')}: {dueNow.toLocaleString()} {currency}
+            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '11px', color: '#52525b', marginTop: '2px' }}>
+              {order.order_number} / {order.total_amount.toLocaleString()} {currency}
             </div>
           </div>
         </div>

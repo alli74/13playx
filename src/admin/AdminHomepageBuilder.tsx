@@ -84,19 +84,19 @@ export function AdminHomepageBuilder() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">Homepage Builder</h1>
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">Homepage Builder</h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Reorder sections, toggle visibility, and edit Hero, Grids, Promotional Banner, Features, and Newsletter directly.
+            Reorder sections, toggle visibility, and edit Hero, Grids, Banner, Features, and Newsletter.
           </p>
         </div>
         <button
           type="button"
           disabled={saving || loading}
           onClick={handleSaveAll}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer disabled:opacity-50"
+          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer disabled:opacity-50 min-h-[44px]"
           style={{ backgroundColor: 'var(--brand-accent)' }}
         >
           <Save className="w-4 h-4" />
@@ -123,12 +123,12 @@ export function AdminHomepageBuilder() {
             return (
               <div
                 key={sec.section_key}
-                className="p-5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4"
+                className="p-4 sm:p-5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-4"
               >
-                <div className="flex items-center justify-between gap-4 pb-3 border-b border-zinc-100 dark:border-zinc-800">
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 pb-3 border-b border-zinc-100 dark:border-zinc-800">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span className="font-mono text-xs text-zinc-400">#{idx + 1}</span>
-                    <span className="font-display font-bold text-sm text-zinc-950 dark:text-white capitalize">
+                    <span className="font-display font-bold text-sm text-zinc-950 dark:text-white capitalize truncate">
                       {sec.section_key.replace(/_/g, ' ')}
                     </span>
                   </div>
@@ -138,7 +138,7 @@ export function AdminHomepageBuilder() {
                       type="button"
                       onClick={() => moveSection(idx, -1)}
                       disabled={idx === 0}
-                      className="p-1.5 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 disabled:opacity-30 cursor-pointer"
+                      className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 disabled:opacity-30 cursor-pointer"
                       title="Move Up"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -147,7 +147,7 @@ export function AdminHomepageBuilder() {
                       type="button"
                       onClick={() => moveSection(idx, 1)}
                       disabled={idx === sections.length - 1}
-                      className="p-1.5 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 disabled:opacity-30 cursor-pointer"
+                      className="inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 disabled:opacity-30 cursor-pointer"
                       title="Move Down"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
@@ -155,7 +155,7 @@ export function AdminHomepageBuilder() {
                     <button
                       type="button"
                       onClick={() => updateSection(idx, { is_visible: sec.is_visible ? 0 : 1 })}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer min-h-[36px] ${
                         sec.is_visible
                           ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'
@@ -193,15 +193,17 @@ export function AdminHomepageBuilder() {
                 {sec.section_key === 'hero' && (
                   <div className="grid sm:grid-cols-2 gap-4 text-xs pt-2">
                     <div>
-                      <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Hero Image URL</label>
-                      <div className="flex gap-2">
+                      <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
+                        Legacy / Optional Hero Image URL
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
                           value={String(sec.content.imageUrl || '')}
                           onChange={(e) => updateContent(idx, 'imageUrl', e.target.value)}
-                          className="flex-1 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                          className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                         />
-                        <label className="px-3 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
+                        <label className="px-3 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center justify-center gap-1 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload</span>
                           <input
@@ -226,18 +228,20 @@ export function AdminHomepageBuilder() {
                       <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                         Primary Button Label & Link
                       </label>
-                      <div className="flex gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
                           type="text"
                           value={String(sec.content.primaryCtaLabel || '')}
                           onChange={(e) => updateContent(idx, 'primaryCtaLabel', e.target.value)}
-                          className="w-1/2 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
+                          placeholder="Label"
+                          className="w-full h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
                         />
                         <input
                           type="text"
                           value={String(sec.content.primaryCtaLink || '')}
                           onChange={(e) => updateContent(idx, 'primaryCtaLink', e.target.value)}
-                          className="w-1/2 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                          placeholder="/shop"
+                          className="w-full h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                         />
                       </div>
                     </div>
@@ -245,18 +249,20 @@ export function AdminHomepageBuilder() {
                       <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                         Secondary Button Label & Link
                       </label>
-                      <div className="flex gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
                           type="text"
                           value={String(sec.content.secondaryCtaLabel || '')}
                           onChange={(e) => updateContent(idx, 'secondaryCtaLabel', e.target.value)}
-                          className="w-1/2 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
+                          placeholder="Label"
+                          className="w-full h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
                         />
                         <input
                           type="text"
                           value={String(sec.content.secondaryCtaLink || '')}
                           onChange={(e) => updateContent(idx, 'secondaryCtaLink', e.target.value)}
-                          className="w-1/2 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                          placeholder="/track-order"
+                          className="w-full h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                         />
                       </div>
                     </div>
@@ -285,14 +291,14 @@ export function AdminHomepageBuilder() {
                   <div className="grid sm:grid-cols-3 gap-4 text-xs pt-2">
                     <div>
                       <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Banner Image URL</label>
-                      <div className="flex gap-2">
+                      <div className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
                           value={String(sec.content.imageUrl || '')}
                           onChange={(e) => updateContent(idx, 'imageUrl', e.target.value)}
-                          className="flex-1 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                          className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                         />
-                        <label className="px-3 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
+                        <label className="px-3 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center justify-center gap-1 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload</span>
                           <input
@@ -317,18 +323,20 @@ export function AdminHomepageBuilder() {
                       <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                         CTA Label & Link
                       </label>
-                      <div className="flex gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <input
                           type="text"
                           value={String(sec.content.ctaLabel || '')}
                           onChange={(e) => updateContent(idx, 'ctaLabel', e.target.value)}
-                          className="w-1/2 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
+                          placeholder="Label"
+                          className="w-full h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
                         />
                         <input
                           type="text"
                           value={String(sec.content.ctaLink || '')}
                           onChange={(e) => updateContent(idx, 'ctaLink', e.target.value)}
-                          className="w-1/2 h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                          placeholder="/shop"
+                          className="w-full h-9 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                         />
                       </div>
                     </div>

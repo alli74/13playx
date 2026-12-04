@@ -119,11 +119,11 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
   const maxOrders = Math.max(1, ...chartSeries.map((c) => c.orders));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Header Row */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">
             {isAr ? 'نظرة عامة على المتجر' : 'Dashboard Overview'}
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -132,19 +132,19 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
               : 'Live metrics calculated from orders, inventory, and customers.'}
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
           <button
             type="button"
             onClick={() => onNavigateModule('tracking')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold hover:opacity-90 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold hover:opacity-90 cursor-pointer"
           >
             <Truck className="w-3.5 h-3.5" />
-            <span>{isAr ? 'إدارة تتبع الطلبات' : 'Order Tracking'}</span>
+            <span>{isAr ? 'تتبع الطلبات' : 'Order Tracking'}</span>
           </button>
           <button
             type="button"
             onClick={load}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 sm:py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>{isAr ? 'تحديث' : 'Refresh'}</span>
@@ -153,14 +153,14 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
       </div>
 
       {/* 10 Real KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {kpiCards.map((card) => (
           <div
             key={card.label}
-            className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+            className="p-3.5 sm:p-4 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
           >
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">{card.label}</p>
-            <p className="font-display text-xl font-bold text-zinc-950 dark:text-white tabular-nums mt-1.5">
+            <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 truncate">{card.label}</p>
+            <p className="font-display text-lg sm:text-xl font-bold text-zinc-950 dark:text-white tabular-nums mt-1.5 truncate">
               {card.value}
             </p>
           </div>
@@ -168,19 +168,19 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
       </div>
 
       {/* Sales & Orders Charts */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-center justify-between mb-6">
+      <div className="grid lg:grid-cols-12 gap-4 sm:gap-6">
+        <div className="lg:col-span-7 p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 sm:mb-6">
             <div>
               <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
                 {isAr ? 'إيرادات المبيعات (آخر 14 يومًا)' : 'Sales Revenue (Last 14 Days)'}
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {isAr ? 'حجم المبيعات اليومي باستثناء الطلبات الملغاة' : 'Daily EGP volume excluding cancelled orders'}
+                {isAr ? 'اضغط أو مرر على العمود لعرض التفاصيل' : 'Tap or hover any bar for details'}
               </p>
             </div>
             {hoveredIdx !== null && chartSeries[hoveredIdx] && (
-              <div className="text-end tabular-nums">
+              <div className="sm:text-end tabular-nums">
                 <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">{chartSeries[hoveredIdx].day}</p>
                 <p className="text-sm font-bold text-zinc-950 dark:text-white">
                   {chartSeries[hoveredIdx].revenue.toLocaleString()} {t('currency')} ({chartSeries[hoveredIdx].orders}{' '}
@@ -191,11 +191,11 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
           </div>
 
           {chartSeries.length === 0 ? (
-            <div className="h-48 flex items-center justify-center text-xs text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg">
+            <div className="h-44 sm:h-48 flex items-center justify-center text-xs text-zinc-500 dark:text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-lg text-center px-4">
               {isAr ? 'ستظهر أعمدة المبيعات هنا تلقائيًا عند تسجيل الطلبات.' : 'Orders placed will plot revenue bars here automatically.'}
             </div>
           ) : (
-            <div className="h-48 flex items-end gap-2 pt-4">
+            <div className="h-44 sm:h-48 flex items-end gap-1 sm:gap-2 pt-4">
               {chartSeries.map((pt, idx) => {
                 const heightPct = Math.max(8, Math.round((pt.revenue / maxRevenue) * 100));
                 return (
@@ -203,6 +203,7 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
                     key={pt.day}
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
+                    onClick={() => setHoveredIdx(idx)}
                     className="flex-1 flex flex-col items-center justify-end h-full group cursor-pointer"
                   >
                     <div
@@ -212,7 +213,7 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
                         backgroundColor: hoveredIdx === idx ? 'var(--brand-accent)' : '#18181B',
                       }}
                     />
-                    <span className="text-[10px] font-mono text-zinc-400 mt-2 truncate max-w-full">
+                    <span className="text-[9px] sm:text-[10px] font-mono text-zinc-400 mt-1.5 sm:mt-2 truncate max-w-full">
                       {pt.day.slice(5)}
                     </span>
                   </div>
@@ -222,11 +223,11 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
           )}
         </div>
 
-        <div className="lg:col-span-5 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div className="lg:col-span-5 p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
           <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
             {isAr ? 'معدل الطلبات اليومي' : 'Orders Volume Chart'}
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-6">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4 sm:mb-6">
             {isAr ? 'توزيع عدد الطلبات حسب اليوم' : 'Daily order count distribution'}
           </p>
 
@@ -261,9 +262,9 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
       </div>
 
       {/* Recent Orders + Low Stock Alerts */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-center justify-between mb-4">
+      <div className="grid lg:grid-cols-12 gap-4 sm:gap-6">
+        <div className="lg:col-span-7 p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white">
               {isAr ? 'أحدث الطلبات' : 'Recent Orders'}
             </h2>
@@ -274,7 +275,7 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
                 className="text-xs font-semibold text-zinc-950 dark:text-white hover:underline inline-flex items-center gap-1 cursor-pointer"
               >
                 <Truck className="w-3.5 h-3.5" />
-                <span>{isAr ? 'تتبع الطلبات' : 'Track Orders'}</span>
+                <span>{isAr ? 'تتبع' : 'Track'}</span>
               </button>
               <button
                 type="button"
@@ -292,38 +293,66 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
               {isAr ? 'لا توجد طلبات مسجلة حتى الآن.' : 'No orders placed yet.'}
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-start text-xs">
-                <thead className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
-                  <tr>
-                    <th className="py-2.5 pe-3 text-start">{isAr ? 'رقم الطلب' : 'Order ID'}</th>
-                    <th className="py-2.5 pe-3 text-start">{isAr ? 'العميل' : 'Customer'}</th>
-                    <th className="py-2.5 pe-3 text-start">{isAr ? 'الدفع' : 'Method'}</th>
-                    <th className="py-2.5 pe-3 text-start">{isAr ? 'الحالة' : 'Status'}</th>
-                    <th className="py-2.5 text-end">{isAr ? 'الإجمالي' : 'Total'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                  {recentOrders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
-                      <td className="py-3 pe-3 font-mono font-semibold text-zinc-950 dark:text-white">{ord.order_number}</td>
-                      <td className="py-3 pe-3 text-zinc-700 dark:text-zinc-300">{ord.customer_name}</td>
-                      <td className="py-3 pe-3 uppercase text-zinc-500 dark:text-zinc-400">{ord.payment_method}</td>
-                      <td className="py-3 pe-3 text-zinc-800 dark:text-zinc-200">
-                        {getOrderStatusLabel(ord.order_status, lang)}
-                      </td>
-                      <td className="py-3 text-end font-bold tabular-nums text-zinc-950 dark:text-white">
+            <>
+              {/* Mobile Recent Orders Cards */}
+              <div className="md:hidden space-y-2.5">
+                {recentOrders.map((ord) => (
+                  <button
+                    key={ord.id}
+                    type="button"
+                    onClick={() => onNavigateModule('orders')}
+                    className="w-full text-start p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/60 space-y-1.5 cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-bold text-zinc-950 dark:text-white">{ord.order_number}</span>
+                      <span className="text-xs font-extrabold tabular-nums text-zinc-950 dark:text-white">
                         {ord.total_amount.toLocaleString()} {t('currency')}
-                      </td>
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-zinc-600 dark:text-zinc-300 truncate">{ord.customer_name}</span>
+                      <span className="px-2 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-semibold shrink-0">
+                        {getOrderStatusLabel(ord.order_status, lang)}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Desktop Recent Orders Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-start text-xs">
+                  <thead className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400">
+                    <tr>
+                      <th className="py-2.5 pe-3 text-start">{isAr ? 'رقم الطلب' : 'Order ID'}</th>
+                      <th className="py-2.5 pe-3 text-start">{isAr ? 'العميل' : 'Customer'}</th>
+                      <th className="py-2.5 pe-3 text-start">{isAr ? 'الدفع' : 'Method'}</th>
+                      <th className="py-2.5 pe-3 text-start">{isAr ? 'الحالة' : 'Status'}</th>
+                      <th className="py-2.5 text-end">{isAr ? 'الإجمالي' : 'Total'}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                    {recentOrders.map((ord) => (
+                      <tr key={ord.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
+                        <td className="py-3 pe-3 font-mono font-semibold text-zinc-950 dark:text-white">{ord.order_number}</td>
+                        <td className="py-3 pe-3 text-zinc-700 dark:text-zinc-300">{ord.customer_name}</td>
+                        <td className="py-3 pe-3 uppercase text-zinc-500 dark:text-zinc-400">{ord.payment_method}</td>
+                        <td className="py-3 pe-3 text-zinc-800 dark:text-zinc-200">
+                          {getOrderStatusLabel(ord.order_status, lang)}
+                        </td>
+                        <td className="py-3 text-end font-bold tabular-nums text-zinc-950 dark:text-white">
+                          {ord.total_amount.toLocaleString()} {t('currency')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 
-        <div className="lg:col-span-5 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div className="lg:col-span-5 p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -370,8 +399,8 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
       </div>
 
       {/* Best Selling + Recent Activities */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+      <div className="grid lg:grid-cols-12 gap-4 sm:gap-6">
+        <div className="lg:col-span-6 p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
           <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white mb-4">
             {isAr ? 'المنتجات الأكثر مبيعًا' : 'Best Selling Products'}
           </h2>
@@ -398,7 +427,7 @@ export function AdminOverview({ onNavigateModule }: { onNavigateModule: (mod: Ad
           </div>
         </div>
 
-        <div className="lg:col-span-6 p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div className="lg:col-span-6 p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
           <h2 className="font-display text-base font-bold text-zinc-950 dark:text-white mb-4">
             {isAr ? 'سجل النشاط' : 'Recent Activity Log'}
           </h2>

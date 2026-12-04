@@ -83,82 +83,105 @@ export function AdminSettings() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold text-zinc-950 dark:text-white">Store Settings</h1>
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-zinc-950 dark:text-white">Store Settings</h1>
         <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Configure brand identity, InstaPay & WhatsApp details, governorate shipping matrix, colors, SEO, and newsletter list.
+          Configure brand identity, InstaPay & WhatsApp, shipping matrix, colors, SEO, and subscribers.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-fit">
-        {(
-          [
-            ['general', 'General'],
-            ['payment', 'Payment (InstaPay / WA)'],
-            ['shipping', 'Shipping Matrix'],
-            ['appearance', 'Appearance'],
-            ['seo', 'SEO'],
-            ['newsletter', `Subscribers (${subscribers.length})`],
-          ] as const
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              tab === key
-                ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
-                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-max">
+          {(
+            [
+              ['general', 'General'],
+              ['payment', 'Payment (InstaPay / WA)'],
+              ['shipping', 'Shipping Matrix'],
+              ['appearance', 'Appearance'],
+              ['seo', 'SEO'],
+              ['newsletter', `Subscribers (${subscribers.length})`],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap min-h-[38px] ${
+                tab === key
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-950 dark:text-white shadow-sm'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {tab === 'newsletter' ? (
         <div className="rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
-              <tr>
-                <th className="p-3.5">Email Address</th>
-                <th className="p-3.5">Subscribed At</th>
-                <th className="p-3.5 text-right">Remove</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {subscribers.length === 0 ? (
-                <tr>
-                  <td colSpan={3} className="p-8 text-center text-zinc-500">
-                    No newsletter subscribers yet.
-                  </td>
-                </tr>
-              ) : (
-                subscribers.map((sub) => (
-                  <tr key={sub.id}>
-                    <td className="p-3.5 font-medium text-zinc-950 dark:text-white">{sub.email}</td>
-                    <td className="p-3.5 font-mono text-zinc-500">{sub.created_at}</td>
-                    <td className="p-3.5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => deleteSubscriber(sub.id)}
-                        className="text-red-600 hover:text-red-500 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4 inline" />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+          {subscribers.length === 0 ? (
+            <div className="p-8 text-center text-xs text-zinc-500">No newsletter subscribers yet.</div>
+          ) : (
+            <>
+              {/* Mobile Cards */}
+              <div className="md:hidden divide-y divide-zinc-100 dark:divide-zinc-800">
+                {subscribers.map((sub) => (
+                  <div key={sub.id} className="p-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-xs text-zinc-950 dark:text-white truncate">{sub.email}</p>
+                      <p className="text-[11px] font-mono text-zinc-500 mt-0.5">{sub.created_at}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => deleteSubscriber(sub.id)}
+                      className="inline-flex items-center justify-center min-w-[38px] min-h-[38px] rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer shrink-0"
+                      aria-label={`Remove ${sub.email}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
+                    <tr>
+                      <th className="p-3.5">Email Address</th>
+                      <th className="p-3.5">Subscribed At</th>
+                      <th className="p-3.5 text-right">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                    {subscribers.map((sub) => (
+                      <tr key={sub.id}>
+                        <td className="p-3.5 font-medium text-zinc-950 dark:text-white">{sub.email}</td>
+                        <td className="p-3.5 font-mono text-zinc-500">{sub.created_at}</td>
+                        <td className="p-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => deleteSubscriber(sub.id)}
+                            className="text-red-600 hover:text-red-500 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4 inline" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
       ) : (
         <form
           onSubmit={handleSave}
-          className="p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-5 text-xs"
+          className="p-4 sm:p-6 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-5 text-xs"
         >
           {tab === 'general' && (
             <div className="grid sm:grid-cols-2 gap-4">
@@ -209,7 +232,7 @@ export function AdminSettings() {
               </div>
               <div className="sm:col-span-2">
                 <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Store Logo</label>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
                   {settings.general.logoUrl && (
                     <img
                       src={settings.general.logoUrl}
@@ -221,9 +244,9 @@ export function AdminSettings() {
                     type="text"
                     value={settings.general.logoUrl}
                     onChange={(e) => setSettings({ ...settings, general: { ...settings.general, logoUrl: e.target.value } })}
-                    className="flex-1 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                    className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                   />
-                  <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
+                  <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center justify-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload</span>
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => handleLogoUpload(e, 'logo')} />
@@ -343,16 +366,16 @@ export function AdminSettings() {
                           />
                         ) : null;
                       })()}
-                      <div className="flex-1 flex gap-2">
+                      <div className="flex-1 flex flex-col sm:flex-row gap-2 min-w-0">
                         <input
                           type="text"
                           value={settings.payment.instapayQrUrl ?? '/assets/aistudio/photo_2026-11-29_12-15-59_3f97bcb6.jpg'}
                           onChange={(e) =>
                             setSettings({ ...settings, payment: { ...settings.payment, instapayQrUrl: e.target.value } })
                           }
-                          className="flex-1 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                          className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                         />
-                        <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
+                        <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center justify-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
                           <Upload className="w-3.5 h-3.5" />
                           <span>Upload</span>
                           <input
@@ -440,22 +463,22 @@ export function AdminSettings() {
               </div>
 
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <h3 className="font-semibold text-zinc-950 dark:text-white">Governorate Shipping Rates (EGP)</h3>
-                  <div className="flex items-center gap-2">
+                  <div className="grid grid-cols-12 gap-2 w-full sm:w-auto">
                     <input
                       type="text"
                       value={newGovName}
                       onChange={(e) => setNewGovName(e.target.value)}
                       placeholder="New governorate..."
-                      className="h-8 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
+                      className="col-span-6 sm:w-44 h-9 px-2.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white"
                     />
                     <input
                       type="number"
                       min={0}
                       value={newGovRate}
                       onChange={(e) => setNewGovRate(e.target.value)}
-                      className="w-20 h-8 px-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 tabular-nums text-zinc-950 dark:text-white"
+                      className="col-span-3 sm:w-20 h-9 px-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 tabular-nums text-zinc-950 dark:text-white"
                     />
                     <button
                       type="button"
@@ -472,19 +495,19 @@ export function AdminSettings() {
                         });
                         setNewGovName('');
                       }}
-                      className="h-8 px-3 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold cursor-pointer"
+                      className="col-span-3 h-9 px-3 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold cursor-pointer"
                     >
                       Add
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
                   {Object.entries(settings.shipping.governorateRates).map(([gov, rate]) => (
                     <div
                       key={gov}
-                      className="flex items-center justify-between gap-1.5 p-2 rounded-lg border border-zinc-200 dark:border-zinc-800"
+                      className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800"
                     >
-                      <span className="truncate text-zinc-700 dark:text-zinc-300 flex-1">{gov}</span>
+                      <span className="truncate text-zinc-700 dark:text-zinc-300 flex-1 min-w-0 font-medium">{gov}</span>
                       <input
                         type="number"
                         min={0}
@@ -501,7 +524,7 @@ export function AdminSettings() {
                             },
                           })
                         }
-                        className="w-16 h-8 px-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-right tabular-nums text-zinc-950 dark:text-white"
+                        className="w-20 h-9 px-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-right tabular-nums text-zinc-950 dark:text-white shrink-0"
                       />
                       <button
                         type="button"
@@ -514,7 +537,8 @@ export function AdminSettings() {
                           });
                         }}
                         title="Remove Governorate"
-                        className="p-1 text-zinc-400 hover:text-red-500 cursor-pointer"
+                        aria-label={`Remove ${gov}`}
+                        className="inline-flex items-center justify-center w-8 h-9 text-zinc-400 hover:text-red-500 cursor-pointer shrink-0"
                       >
                         ×
                       </button>
@@ -527,33 +551,31 @@ export function AdminSettings() {
 
           {tab === 'appearance' && (
             <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                <div>
-                  <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Brand Accent Color</label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="color"
-                      value={settings.appearance.accentColor}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          appearance: { ...settings.appearance, accentColor: e.target.value },
-                        })
-                      }
-                      className="w-12 h-10 rounded cursor-pointer border border-zinc-300"
-                    />
-                    <input
-                      type="text"
-                      value={settings.appearance.accentColor}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          appearance: { ...settings.appearance, accentColor: e.target.value },
-                        })
-                      }
-                      className="h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
-                    />
-                  </div>
+              <div className="w-full max-w-sm">
+                <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Brand Accent Color</label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={settings.appearance.accentColor}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        appearance: { ...settings.appearance, accentColor: e.target.value },
+                      })
+                    }
+                    className="w-12 h-10 rounded cursor-pointer border border-zinc-300 shrink-0"
+                  />
+                  <input
+                    type="text"
+                    value={settings.appearance.accentColor}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        appearance: { ...settings.appearance, accentColor: e.target.value },
+                      })
+                    }
+                    className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                  />
                 </div>
               </div>
 
@@ -595,7 +617,7 @@ export function AdminSettings() {
               </div>
               <div>
                 <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Open Graph Share Image</label>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
                   {settings.seo.ogImage && (
                     <img
                       src={settings.seo.ogImage}
@@ -607,9 +629,9 @@ export function AdminSettings() {
                     type="text"
                     value={settings.seo.ogImage}
                     onChange={(e) => setSettings({ ...settings, seo: { ...settings.seo, ogImage: e.target.value } })}
-                    className="flex-1 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
+                    className="flex-1 min-w-0 h-10 px-3 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 font-mono text-zinc-950 dark:text-white"
                   />
-                  <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
+                  <label className="px-3.5 h-10 rounded-lg border border-zinc-300 dark:border-zinc-700 flex items-center justify-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload</span>
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => handleLogoUpload(e, 'og')} />
@@ -623,7 +645,7 @@ export function AdminSettings() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer"
+              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-display font-bold text-xs text-zinc-950 cursor-pointer min-h-[42px]"
               style={{ backgroundColor: 'var(--brand-accent)' }}
             >
               <Save className="w-4 h-4" />

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Heart, MessageCircle, Mic, Minus, Plus, ShieldCheck, ShoppingBag, Truck, ZoomIn, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Heart, MessageCircle, Mic, Minus, Plus, ShoppingBag, Truck, ZoomIn, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { apiFetch } from '../lib/localApi';
 import { ProductCard } from '../components/ProductCard';
@@ -8,19 +8,50 @@ import { getLocalizedCategoryText, getLocalizedProductText } from '../i18n';
 import type { Product } from '../types';
 
 export function ProductDetailPage({ slug }: { slug: string }) {
-  const { navigate, addToCart, toggleWishlist, isWishlisted, settings, lang, t, openWhatsappNotice } = useStore();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [related, setRelated] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { products: allProducts, navigate, addToCart, toggleWishlist, isWishlisted, settings, lang, t, openWhatsappNotice } =
+    useStore();
+
+  const cachedMatch = useMemo(
+    () => allProducts.find((p) => p.slug === slug) || null,
+    [allProducts, slug]
+  );
+
+  const cachedRelated = useMemo(() => {
+    if (!cachedMatch) return [];
+    return allProducts
+      .filter((p) => p.id !== cachedMatch.id && (p.category_id === cachedMatch.category_id || p.is_best_seller))
+      .sort((a, b) => {
+        const sameCatA = a.category_id === cachedMatch.category_id ? 0 : 1;
+        const sameCatB = b.category_id === cachedMatch.category_id ? 0 : 1;
+        if (sameCatA !== sameCatB) return sameCatA - sameCatB;
+        return (b.sales_count || 0) - (a.sales_count || 0);
+      })
+      .slice(0, 3);
+  }, [allProducts, cachedMatch]);
+
+  const [fetchedProduct, setFetchedProduct] = useState<Product | null>(null);
+  const [fetchedRelated, setFetchedRelated] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(!cachedMatch);
   const [notFound, setNotFound] = useState(false);
 
   const [activeImage, setActiveImage] = useState('');
   const [zoomOpen, setZoomOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState<'description' | 'specs' | 'shipping'>('description');
+
+  const product = cachedMatch || fetchedProduct;
+  const related = cachedMatch ? cachedRelated : fetchedRelated;
 
   useEffect(() => {
+    if (cachedMatch) {
+      setActiveImage(cachedMatch.main_image || cachedMatch.images?.[0]?.image_url || '');
+      setQuantity(1);
+      setSelectedVariantIdx(0);
+      setLoading(false);
+      setNotFound(false);
+      return;
+    }
+
     let active = true;
     const load = async () => {
       setLoading(true);
@@ -33,8 +64,8 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         }
         const data = await res.json();
         if (active) {
-          setProduct(data.product);
-          setRelated(data.related || []);
+          setFetchedProduct(data.product);
+          setFetchedRelated(data.related || []);
           setActiveImage(data.product.main_image || data.product.images?.[0]?.image_url || '');
           setQuantity(1);
           setSelectedVariantIdx(0);
@@ -49,17 +80,26 @@ export function ProductDetailPage({ slug }: { slug: string }) {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, cachedMatch]);
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomOpen]);
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-pulse grid lg:grid-cols-12 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-pulse grid lg:grid-cols-12 gap-8">
         <div className="lg:col-span-7 aspect-[4/3] bg-zinc-100 rounded-2xl" />
         <div className="lg:col-span-5 space-y-4">
           <div className="h-4 w-1/3 bg-zinc-200 rounded" />
           <div className="h-8 w-3/4 bg-zinc-200 rounded" />
           <div className="h-6 w-1/4 bg-zinc-200 rounded" />
-          <div className="h-32 w-full bg-zinc-100 rounded" />
+          <div className="h-32 w-full bg-zinc-100 rounded-xl" />
         </div>
       </div>
     );
@@ -73,7 +113,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => navigate('/shop')}
-          className="mt-6 px-5 py-2.5 rounded-lg bg-zinc-950 text-white text-sm font-semibold cursor-pointer"
+          className="mt-6 min-h-[44px] px-6 py-2.5 rounded-xl bg-zinc-950 text-white text-sm font-semibold cursor-pointer"
         >
           {t('backToCatalog')}
         </button>
@@ -107,66 +147,98 @@ export function ProductDetailPage({ slug }: { slug: string }) {
   const whatsappInquiry = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(inquiryMessage)}`;
 
   const handleBuyNow = () => {
-    addToCart(localizedProduct, quantity, selectedVariant?.option_value, variantDelta);
+    addToCart(localizedProduct, quantity, selectedVariant?.option_value, variantDelta, {
+      silentNotification: true,
+    });
     navigate('/checkout');
   };
 
   const deliveryWindowText =
     lang === 'en' ? t('deliveryEstimateDefault') : settings?.shipping.deliveryEstimate || t('deliveryEstimateDefault');
 
+  const spaLink = (to: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    navigate(to);
+  };
+
+  // Only list concise non-empty specification rows
+  const specRows: Array<{ label: string; value: string }> = [];
+  if (localizedProduct.dimensions) specRows.push({ label: t('dimensionsLabel'), value: localizedProduct.dimensions });
+  if (localizedProduct.materials) specRows.push({ label: t('materialsLabel'), value: localizedProduct.materials });
+  for (const sp of localizedProduct.specifications || []) {
+    if (sp.label && sp.value) specRows.push(sp);
+  }
+  if (localizedProduct.care_info) specRows.push({ label: t('careLabel'), value: localizedProduct.care_info });
+
+  const overviewText =
+    localizedProduct.full_description && localizedProduct.full_description !== localizedProduct.short_description
+      ? localizedProduct.full_description
+      : '';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-24 lg:pb-12">
       {/* Breadcrumb */}
-      <div className="flex items-center gap-2 text-xs text-zinc-500 mb-6">
-        <button type="button" onClick={() => navigate('/shop')} className="inline-flex items-center gap-1 hover:text-zinc-950 cursor-pointer">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-zinc-500 mb-5">
+        <a href="/shop" onClick={spaLink('/shop')} className="inline-flex items-center gap-1.5 hover:text-zinc-950 py-1">
           <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
           <span>{t('catalogCrumb')}</span>
-        </button>
-        <span>/</span>
+        </a>
+        <span aria-hidden="true">/</span>
         {product.category_name && (
           <>
-            <button
-              type="button"
-              onClick={() => navigate(`/shop?category=${encodeURIComponent(product.category_slug || '')}`)}
-              className="hover:text-zinc-950 cursor-pointer"
+            <a
+              href={`/shop?category=${encodeURIComponent(product.category_slug || '')}`}
+              onClick={spaLink(`/shop?category=${encodeURIComponent(product.category_slug || '')}`)}
+              className="hover:text-zinc-950 py-1 shrink-0"
             >
               {localizedCatName}
-            </button>
-            <span>/</span>
+            </a>
+            <span aria-hidden="true">/</span>
           </>
         )}
-        <span className="text-zinc-900 font-medium truncate">{localizedProduct.name}</span>
-      </div>
+        <span className="text-zinc-900 font-semibold truncate">{localizedProduct.name}</span>
+      </nav>
 
-      {/* Main Split: Sticky Gallery + Contiguous Purchase Module */}
-      <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+      {/* Main Split: Gallery + Concise Purchase Panel */}
+      <div className="grid lg:grid-cols-12 gap-6 lg:gap-12 items-start">
         {/* Left Gallery */}
-        <div className="lg:col-span-7 space-y-4 lg:sticky lg:top-24">
-          <div className="relative aspect-[4/3] rounded-2xl bg-zinc-100 border border-zinc-200 overflow-hidden group">
-            <ResilientImage
-              src={activeImage}
-              alt={localizedProduct.name}
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 cursor-zoom-in"
-            />
+        <div className="lg:col-span-7 space-y-3 lg:sticky lg:top-24">
+          <div className="relative aspect-[4/3] rounded-2xl bg-zinc-100 border border-zinc-200/90 overflow-hidden group">
             <button
               type="button"
               onClick={() => setZoomOpen(true)}
               aria-label="Zoom image"
-              className="absolute bottom-4 end-4 w-10 h-10 rounded-lg bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-800 shadow-sm hover:bg-white cursor-pointer"
+              className="w-full h-full block cursor-zoom-in"
+            >
+              <ResilientImage
+                src={activeImage}
+                alt={`${localizedProduct.name} — ${localizedCatName} (${product.sku})`}
+                loading="eager"
+                fetchPriority="high"
+                decoding="sync"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomOpen(true)}
+              aria-label="Zoom image"
+              className="absolute bottom-3 end-3 w-10 h-10 rounded-xl bg-white/95 border border-zinc-200 flex items-center justify-center text-zinc-800 shadow-sm hover:bg-white cursor-pointer"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
           </div>
 
           {gallery.length > 1 && (
-            <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
               {gallery.map((imgUrl, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setActiveImage(imgUrl)}
-                  className={`aspect-[4/3] rounded-lg overflow-hidden border-2 transition-colors cursor-pointer bg-zinc-100 ${
-                    activeImage === imgUrl ? 'border-zinc-950' : 'border-transparent hover:border-zinc-300'
+                  className={`w-20 sm:w-24 aspect-[4/3] shrink-0 rounded-xl overflow-hidden border-2 transition-studio cursor-pointer bg-zinc-100 ${
+                    activeImage === imgUrl ? 'border-zinc-950 ring-2 ring-zinc-950/15' : 'border-transparent hover:border-zinc-300'
                   }`}
                 >
                   <ResilientImage src={imgUrl} alt={`${localizedProduct.name} ${idx + 1}`} className="w-full h-full object-cover" />
@@ -176,29 +248,25 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           )}
         </div>
 
-        {/* Right Purchase Module */}
-        <div className="lg:col-span-5 space-y-6">
+        {/* Right Purchase Panel (Concise & Scannable) */}
+        <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
           <div className="space-y-2 border-b border-zinc-200 pb-5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-              <span>{localizedCatName}</span>
-              <span>/</span>
+              <span className="font-medium">{localizedCatName}</span>
+              <span aria-hidden="true" className="text-zinc-300">·</span>
               <span className="font-mono">{product.sku}</span>
-              {product.is_demo === 1 && (
-                <>
-                  <span>/</span>
-                  <span className="font-semibold text-zinc-800">{t('statusDemo')}</span>
-                </>
-              )}
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight text-balance">
               {localizedProduct.name}
             </h1>
 
-            <p className="text-sm text-zinc-600 leading-relaxed">{localizedProduct.short_description}</p>
+            {localizedProduct.short_description && (
+              <p className="text-sm text-zinc-600 leading-relaxed">{localizedProduct.short_description}</p>
+            )}
 
             <div className="pt-2 flex items-baseline gap-3 tabular-nums">
-              <span className="font-display text-3xl font-extrabold text-zinc-950">
+              <span className="font-display text-2xl sm:text-3xl font-extrabold text-zinc-950">
                 {finalPrice.toLocaleString()} {t('currency')}
               </span>
               {hasDiscount && (
@@ -213,10 +281,10 @@ export function ProductDetailPage({ slug }: { slug: string }) {
               )}
             </div>
 
-            <div className="pt-1 text-xs font-medium">
+            <div className="text-xs font-semibold tabular-nums">
               {product.stock_quantity > product.low_stock_threshold ? (
                 <span className="text-emerald-700">
-                  {t('inStockCount')} ({product.stock_quantity} {t('availableUnit')})
+                  {t('inStockCount')} ({product.stock_quantity})
                 </span>
               ) : product.stock_quantity > 0 ? (
                 <span className="text-amber-700">
@@ -230,9 +298,9 @@ export function ProductDetailPage({ slug }: { slug: string }) {
 
           {/* Variants */}
           {localizedVariants.length > 0 && (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <label className="block text-xs font-semibold text-zinc-700">
-                {localizedVariants[0].name}: <span className="text-zinc-950">{selectedVariant?.option_value}</span>
+                {localizedVariants[0].name}: <span className="text-zinc-950 font-bold">{selectedVariant?.option_value}</span>
               </label>
               <div className="flex flex-wrap gap-2">
                 {localizedVariants.map((v, idx) => (
@@ -240,7 +308,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                     key={idx}
                     type="button"
                     onClick={() => setSelectedVariantIdx(idx)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-studio cursor-pointer ${
                       selectedVariantIdx === idx
                         ? 'bg-zinc-950 text-white border-zinc-950'
                         : 'bg-white text-zinc-800 border-zinc-300 hover:border-zinc-950'
@@ -255,24 +323,24 @@ export function ProductDetailPage({ slug }: { slug: string }) {
           )}
 
           {/* Quantity & Actions */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="inline-flex items-center border border-zinc-300 rounded-lg h-12">
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="inline-flex items-center border border-zinc-300 rounded-xl h-12 overflow-hidden bg-white">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label="Decrease quantity"
-                  className="w-11 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+                  className="w-10 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 cursor-pointer"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="w-10 text-center text-sm font-bold tabular-nums">{quantity}</span>
+                <span className="w-9 text-center text-sm font-bold tabular-nums">{quantity}</span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(Math.max(1, product.stock_quantity), q + 1))}
                   disabled={quantity >= product.stock_quantity}
                   aria-label="Increase quantity"
-                  className="w-11 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 disabled:opacity-40 cursor-pointer"
+                  className="w-10 h-full flex items-center justify-center text-zinc-700 hover:bg-zinc-100 disabled:opacity-40 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -282,9 +350,9 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 type="button"
                 disabled={product.stock_quantity <= 0}
                 onClick={() => addToCart(localizedProduct, quantity, selectedVariant?.option_value, variantDelta)}
-                className="flex-1 h-12 px-6 rounded-lg bg-zinc-950 text-white font-display font-bold text-sm hover:bg-zinc-800 disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-2"
+                className="flex-1 h-12 px-5 rounded-xl bg-zinc-950 text-white font-display font-bold text-sm hover:bg-zinc-800 active:scale-[0.99] disabled:opacity-40 cursor-pointer inline-flex items-center justify-center gap-2 transition-studio"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4 shrink-0" />
                 <span>{product.stock_quantity > 0 ? t('addToCart') : t('statusOutOfStock')}</span>
               </button>
 
@@ -292,9 +360,13 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
                 aria-label={t('navWishlist')}
-                className="w-12 h-12 rounded-lg border border-zinc-300 flex items-center justify-center text-zinc-700 hover:border-zinc-950 cursor-pointer"
+                className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-studio cursor-pointer shrink-0 ${
+                  wishlisted
+                    ? 'bg-zinc-950 border-zinc-950 text-white'
+                    : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-950'
+                }`}
               >
-                <Heart className={`w-5 h-5 ${wishlisted ? 'fill-zinc-950 text-zinc-950' : ''}`} />
+                <Heart className={`w-5 h-5 ${wishlisted ? 'fill-current' : ''}`} />
               </button>
             </div>
 
@@ -302,7 +374,7 @@ export function ProductDetailPage({ slug }: { slug: string }) {
               type="button"
               disabled={product.stock_quantity <= 0}
               onClick={handleBuyNow}
-              className="w-full h-12 px-6 rounded-lg font-display font-bold text-sm text-zinc-950 disabled:opacity-40 cursor-pointer transition-opacity hover:opacity-95"
+              className="w-full h-12 px-6 rounded-xl font-display font-bold text-sm text-zinc-950 disabled:opacity-40 cursor-pointer transition-studio hover:brightness-105 active:scale-[0.99]"
               style={{ backgroundColor: 'var(--brand-accent)' }}
             >
               {t('buyNow')}
@@ -317,121 +389,60 @@ export function ProductDetailPage({ slug }: { slug: string }) {
                   productName: localizedProduct.name,
                 })
               }
-              className="w-full h-11 px-4 rounded-lg border border-zinc-300 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[42px] px-4 rounded-xl border border-zinc-300 bg-white text-xs font-semibold text-zinc-800 hover:bg-zinc-50 hover:border-zinc-400 flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4 shrink-0" />
               <span>{t('askWhatsapp')}</span>
             </button>
           </div>
 
-          {/* Quick Trust Metadata */}
-          <div className="pt-4 border-t border-zinc-200 space-y-2.5 text-xs text-zinc-600">
-            <div className="flex items-center gap-2.5">
-              <Mic className="w-4 h-4 text-zinc-950 shrink-0" />
+          {/* Compact Trust Strip */}
+          <div className="pt-2 space-y-2 text-xs text-zinc-600 border-t border-zinc-100">
+            <div className="flex items-center gap-2">
+              <Mic className="w-3.5 h-3.5 text-zinc-950 shrink-0" />
               <span>{t('customOrderHint')}</span>
             </div>
-            <div className="flex items-center gap-2.5">
-              <Truck className="w-4 h-4 text-zinc-950 shrink-0" />
+            <div className="flex items-center gap-2">
+              <Truck className="w-3.5 h-3.5 text-zinc-950 shrink-0" />
               <span>{deliveryWindowText}</span>
             </div>
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-zinc-950 shrink-0" />
-              <span>{t('trustVerification')}</span>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Detailed Info Tabs */}
-      <div className="mt-14 border-t border-zinc-200 pt-10">
-        <div className="flex items-center gap-2 border-b border-zinc-200 mb-6 overflow-x-auto">
-          {[
-            { key: 'description', label: t('tabDescription') },
-            { key: 'specs', label: t('tabSpecs') },
-            { key: 'shipping', label: t('tabShipping') },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key as typeof activeTab)}
-              className={`px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                activeTab === tab.key
-                  ? 'border-zinc-950 text-zinc-950'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-900'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+      {/* Concise Editorial Overview + Specs (Only rendered when populated) */}
+      {(overviewText || specRows.length > 0) && (
+        <div className="mt-12 border-t border-zinc-200 pt-8 grid lg:grid-cols-12 gap-8 items-start">
+          {overviewText && (
+            <div className={`${specRows.length > 0 ? 'lg:col-span-6' : 'lg:col-span-8'} space-y-3`}>
+              <h2 className="font-display text-lg font-extrabold text-zinc-950">{t('tabDescription')}</h2>
+              <p className="text-sm sm:text-[15px] text-zinc-700 leading-relaxed whitespace-pre-line">
+                {overviewText}
+              </p>
+            </div>
+          )}
 
-        {activeTab === 'description' && (
-          <div className="max-w-3xl space-y-4 text-sm sm:text-base text-zinc-700 leading-relaxed whitespace-pre-line">
-            <p>{localizedProduct.full_description || localizedProduct.short_description}</p>
-            {localizedProduct.tags && localizedProduct.tags.length > 0 && (
-              <div className="pt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-                <span className="font-semibold text-zinc-700">{t('tagsLabel')}</span>
-                {localizedProduct.tags.map((tag, i) => (
-                  <span key={i} className="px-2 py-0.5 rounded bg-zinc-100 text-zinc-700">
-                    {tag}
-                  </span>
+          {specRows.length > 0 && (
+            <div className={overviewText ? 'lg:col-span-6' : 'lg:col-span-8'}>
+              <h2 className="font-display text-lg font-extrabold text-zinc-950 mb-3">{t('tabSpecs')}</h2>
+              <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-2xl overflow-hidden text-xs sm:text-sm">
+                {specRows.map((row, idx) => (
+                  <div key={idx} className={`grid grid-cols-3 p-3.5 ${idx % 2 === 0 ? 'bg-white' : 'bg-zinc-50/70'}`}>
+                    <span className="font-semibold text-zinc-600">{row.label}</span>
+                    <span className="col-span-2 text-zinc-950 tabular-nums">{row.value}</span>
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'specs' && (
-          <div className="max-w-3xl divide-y divide-zinc-200 border border-zinc-200 rounded-xl overflow-hidden text-sm">
-            {localizedProduct.dimensions && (
-              <div className="grid grid-cols-3 p-4 bg-white">
-                <span className="font-semibold text-zinc-700">{t('dimensionsLabel')}</span>
-                <span className="col-span-2 text-zinc-900">{localizedProduct.dimensions}</span>
-              </div>
-            )}
-            {localizedProduct.materials && (
-              <div className="grid grid-cols-3 p-4 bg-zinc-50">
-                <span className="font-semibold text-zinc-700">{t('materialsLabel')}</span>
-                <span className="col-span-2 text-zinc-900">{localizedProduct.materials}</span>
-              </div>
-            )}
-            {(localizedProduct.specifications || []).map((spec, idx) => (
-              <div key={idx} className={`grid grid-cols-3 p-4 ${idx % 2 === 0 ? 'bg-white' : 'bg-zinc-50'}`}>
-                <span className="font-semibold text-zinc-700">{spec.label}</span>
-                <span className="col-span-2 text-zinc-900">{spec.value}</span>
-              </div>
-            ))}
-            {localizedProduct.care_info && (
-              <div className="grid grid-cols-3 p-4 bg-white">
-                <span className="font-semibold text-zinc-700">{t('careLabel')}</span>
-                <span className="col-span-2 text-zinc-900">{localizedProduct.care_info}</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'shipping' && (
-          <div className="max-w-3xl space-y-3 text-sm text-zinc-700 leading-relaxed">
-            <p>
-              <strong>{t('deliveryWindowLabel')}</strong> {deliveryWindowText}
-            </p>
-            <p>
-              <strong>{t('freeShippingLabel')}</strong> {t('freeShippingRulePrefix')}{' '}
-              {(settings?.shipping.freeShippingThreshold || 4000).toLocaleString()} {t('currency')}{' '}
-              {t('freeShippingRuleSuffix')}
-            </p>
-            <p>
-              <strong>{t('collectorProtectionLabel')}</strong> {t('collectorProtectionText')}
-            </p>
-          </div>
-        )}
-      </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Related Products */}
       {related.length > 0 && (
-        <div className="mt-16 pt-10 border-t border-zinc-200">
-          <h2 className="font-display text-2xl font-bold text-zinc-950 mb-6">{t('youMayAlsoLike')}</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="mt-12 pt-8 border-t border-zinc-200">
+          <h2 className="font-display text-xl sm:text-2xl font-extrabold text-zinc-950 mb-5">{t('youMayAlsoLike')}</h2>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
             {related.map((rel) => (
               <ProductCard key={rel.id} product={rel} />
             ))}
@@ -439,21 +450,46 @@ export function ProductDetailPage({ slug }: { slug: string }) {
         </div>
       )}
 
+      {/* Mobile Thumb-Zone Sticky Purchase Bar (< 10% viewport height) */}
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-4 py-2.5 shadow-[0_-8px_24px_rgba(9,9,11,0.08)]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="min-w-0 tabular-nums">
+            <p className="text-[11px] text-zinc-500 truncate">{localizedProduct.name}</p>
+            <p className="font-display text-base font-extrabold text-zinc-950">
+              {finalPrice.toLocaleString()} {t('currency')}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={product.stock_quantity <= 0}
+            onClick={() => addToCart(localizedProduct, quantity, selectedVariant?.option_value, variantDelta)}
+            className="min-h-[44px] px-5 rounded-xl font-display font-bold text-xs text-zinc-950 inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-45"
+            style={{ backgroundColor: 'var(--brand-accent)' }}
+          >
+            <ShoppingBag className="w-4 h-4 shrink-0" />
+            <span>{product.stock_quantity > 0 ? t('addToCart') : t('statusOutOfStock')}</span>
+          </button>
+        </div>
+      </div>
+
       {/* Fullscreen Zoom Modal */}
       {zoomOpen && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setZoomOpen(false)}>
+        <div
+          className="fixed inset-0 z-50 bg-black/92 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setZoomOpen(false)}
+        >
           <button
             type="button"
             onClick={() => setZoomOpen(false)}
             aria-label="Close"
-            className="absolute top-4 end-4 w-11 h-11 rounded-lg bg-white/10 text-white hover:bg-white/20 flex items-center justify-center cursor-pointer"
+            className="absolute top-4 end-4 w-11 h-11 rounded-xl bg-white/15 text-white hover:bg-white/25 flex items-center justify-center cursor-pointer"
           >
             <X className="w-6 h-6" />
           </button>
           <img
             src={activeImage}
             alt={localizedProduct.name}
-            className="max-w-full max-h-[88vh] rounded-xl object-contain"
+            className="max-w-full max-h-[88vh] rounded-2xl object-contain"
             onClick={(e) => e.stopPropagation()}
           />
         </div>
