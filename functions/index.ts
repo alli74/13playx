@@ -24,11 +24,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, next }) =
 
   const isAr = langParam === 'ar';
   const title = isAr
-    ? settings.seo.metaTitle || '13PlayX | متجر المجسمات وتصميمات الألعاب'
-    : '13PlayX | Gaming Collectibles & Designer Figures';
+    ? settings.seo.metaTitle || '13PlayX | مجسمات مصرية تريند بالصوت وميداليات 3D'
+    : '13PlayX | Trending Egyptian Comedy Figures & 3D Keychains';
   const description = isAr
     ? settings.seo.metaDescription || DEFAULT_STORE_SETTINGS.seo.metaDescription
-    : 'Shop articulated mecha figures, cyber beasts, and precision-molded designer collectibles crafted by 13PlayX Studio with nationwide Egypt delivery.';
+    : 'Shop hand-painted Egyptian comedy figurines on wooden audio speaker bases and 3D superhero keychains from 13PlayX Studio with nationwide Egypt delivery.';
 
   const canonicalUrl = `${origin}/`;
   const [orgSchema, siteSchema] = buildOrganizationAndWebSiteJsonLd(origin, settings);
@@ -53,7 +53,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, next }) =
       description,
       canonicalUrl,
       ogType: 'website',
-      ogImage: settings.seo.ogImage || '/src/assets/images/hero_collectibles_showcase_1795778960306.jpg',
+      ogImage: settings.seo.ogImage || '/src/assets/images/fig_trend_creator_1796421781231.jpg',
       lang: langParam,
       hreflangs: [
         { hreflang: 'en', href: `${origin}/?lang=en` },

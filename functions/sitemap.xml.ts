@@ -74,8 +74,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   };
 
   pushUrl(`${origin}/`, todayIso, 'daily', '1.0', {
-    url: toAbsoluteUrl(origin, '/src/assets/images/hero_collectibles_showcase_1795778960306.jpg'),
-    title: '13PlayX Gaming Collectibles & Designer Figures',
+    url: toAbsoluteUrl(origin, '/src/assets/images/fig_trend_creator_1796421781231.jpg'),
+    title: '13PlayX Egyptian Comedy Audio Figures & 3D Keychains',
   });
 
   pushUrl(`${origin}/shop`, todayIso, 'daily', '0.9');

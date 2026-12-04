@@ -33,7 +33,7 @@ export function isStagingOrPreviewHostname(hostname: string): boolean {
 
 function toAbsUrl(origin: string, rawPath?: string | null): string {
   const val = (rawPath || '').trim();
-  if (!val) return `${origin}/src/assets/images/hero_collectibles_showcase_1795778960306.jpg`;
+  if (!val) return `${origin}/src/assets/images/fig_trend_creator_1796421781231.jpg`;
   if (/^https?:\/\//i.test(val)) return val;
   if (val.startsWith('//')) return `https:${val}`;
   return `${origin}${val.startsWith('/') ? '' : '/'}${val}`;
@@ -158,7 +158,7 @@ export function applyRouteSeo({
   const storeName = settings?.general?.storeName || '13PlayX';
   const defaultOgImg = toAbsUrl(
     origin,
-    settings?.seo?.ogImage || '/src/assets/images/hero_collectibles_showcase_1795778960306.jpg'
+    settings?.seo?.ogImage || '/src/assets/images/fig_trend_creator_1796421781231.jpg'
   );
   const logoUrl = toAbsUrl(origin, settings?.general?.logoUrl || '/assets/aistudio/image_f3d125c1.png');
 

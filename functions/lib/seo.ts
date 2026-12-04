@@ -30,7 +30,7 @@ export function isPreviewOrStagingHost(hostname: string): boolean {
 
 export function toAbsoluteUrl(origin: string, rawPath?: string | null): string {
   const val = (rawPath || '').trim();
-  if (!val) return `${origin}/src/assets/images/hero_collectibles_showcase_1795778960306.jpg`;
+  if (!val) return `${origin}/src/assets/images/fig_trend_creator_1796421781231.jpg`;
   if (/^https?:\/\//i.test(val)) return val;
   if (val.startsWith('//')) return `https:${val}`;
   return `${origin}${val.startsWith('/') ? '' : '/'}${val}`;

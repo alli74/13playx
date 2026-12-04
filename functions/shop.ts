@@ -29,7 +29,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, next }) =
   let settings = DEFAULT_STORE_SETTINGS;
   let categoryName = '';
   let categoryDescription = '';
-  let categoryImage = '/src/assets/images/hero_collectibles_showcase_1795778960306.jpg';
+  let categoryImage = '/src/assets/images/fig_trend_creator_1796421781231.jpg';
   let listedProducts: Array<{ slug: string; name: string; main_image: string }> = [];
 
   if (env.DB) {
@@ -85,8 +85,8 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, next }) =
   const description =
     categoryDescription ||
     (isAr
-      ? 'تصفح جميع مجسمات الألعاب والميكا والوحوش السيبرانية والتصميمات البلاستيكية من 13PlayX مع التوصيل لجميع المحافظات.'
-      : 'Browse articulated mecha figures, cyber beasts, designer vinyl, and scale models from 13PlayX Studio.');
+      ? 'تصفح جميع مجسمات الشخصيات المصرية الكوميدية بقاعدة صوتية خشبية وميداليات الأبطال ثلاثية الأبعاد من 13PlayX مع التوصيل لجميع المحافظات.'
+      : 'Browse hand-painted Egyptian comedy audio figurines and 3D superhero keychains from 13PlayX Studio.');
 
   const breadcrumbs = [
     { name: isAr ? 'الرئيسية' : 'Home', item: `${origin}/` },
